@@ -146,6 +146,18 @@ button.dhrs:hover{background:#eef6e8}
 .tplbox summary::after{content:"▾";margin-left:auto;color:var(--muted)}
 .tplbox[open] summary::after{content:"▴"}
 .tplbox[open] summary{margin-bottom:10px}
+.ghhelp{margin:4px 0 12px;border:1.5px solid #d3d9e6;border-radius:10px;background:#fafbfd}
+.ghhelp summary{cursor:pointer;font-weight:700;font-size:14px;padding:9px 12px;list-style:none}
+.ghhelp summary::-webkit-details-marker{display:none}
+.ghhelp summary::after{content:" ▾";color:var(--muted)}
+.ghhelp[open] summary::after{content:" ▴"}
+.ghg{padding:0 14px 12px;font-size:13.5px;line-height:1.5}
+.ghg h4{margin:12px 0 4px;font-size:14px}
+.ghg ol,.ghg ul{margin:0;padding-left:20px}
+.ghg li{margin:3px 0}
+.ghg small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.ghg a{color:var(--navy);font-weight:700}
+.ghg code{background:var(--soft);border-radius:4px;padding:0 4px;font-size:12.5px}
 .ghsteps{margin:0 0 10px;padding-left:20px;font-size:13.5px;line-height:1.5}
 .ghsteps a{color:var(--navy);font-weight:700}
 .pmode{margin-bottom:10px}
@@ -979,9 +991,69 @@ function renderDays(){
     ${inClaude()?`<p class="lead" style="margin:-4px 0 10px">${remote.ref?'☁ Aquí se guarda en tu cuenta de Claude.':'💾 Ahora se guarda solo en este dispositivo.'} Para pasar tu plan a la versión descargada, exporta una copia y cárgala allí.</p>`:
     `<p class="lead" style="margin:-4px 0 10px">Se guarda en este navegador. Para tenerlo igual en tus otros dispositivos, conéctalo a tu GitHub: se guarda en un <i>gist</i> secreto de tu cuenta y cada dispositivo se pone al día con el último cambio.</p>
     ${ghOn()?`<div class="okbox" id="ghst">${esc(GH.status||'☁ Conectado a GitHub')}</div>
-      <div class="row"><button class="btn sm" data-act="ghsync">🔄 Sincronizar ahora</button><button class="btn sm ghost" data-act="ghoff">Desconectar este dispositivo</button></div>`:
-    `<ol class="ghsteps"><li>Entra en <a href="https://github.com/settings/tokens/new?scopes=gist&description=Plan%20de%20estudio" target="_blank" rel="noopener">github.com/settings/tokens/new</a> (token <i>classic</i>), marca solo <b>gist</b> y pon caducidad larga.</li>
-      <li>Copia el token y pégalo aquí. Haz lo mismo en cada dispositivo con el <b>mismo token</b>.</li></ol>
+      <div class="row"><button class="btn sm" data-act="ghsync">🔄 Sincronizar ahora</button><button class="btn sm ghost" data-act="ghoff">Desconectar este dispositivo</button></div>
+      <details class="ghhelp" ${ghOn()?'':'open'}><summary>📖 Guía paso a paso${ghOn()?': añadir otro dispositivo':''}</summary>
+      <div class="ghg">
+        <h4>1 · Crear el token (una vez)</h4>
+        <ol>
+          <li>Inicia sesión en <b>github.com</b> con tu cuenta.</li>
+          <li>Abre <a href="https://github.com/settings/tokens/new?scopes=gist&description=Plan%20de%20estudio" target="_blank" rel="noopener">este enlace</a>. Ya viene preparado con el nombre <i>Plan de estudio</i> y el permiso <b>gist</b> marcado.
+            <small>Si prefieres llegar a mano: foto de perfil → <b>Settings</b> → abajo del todo <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Tokens (classic)</b> → <b>Generate new token (classic)</b>.</small></li>
+          <li>En <b>Expiration</b> elige <b>No expiration</b> (o 1 año). Si caduca, tendrás que crear otro.</li>
+          <li>En la lista de permisos deja marcado <b>solo “gist”</b>. No hace falta nada más.</li>
+          <li>Baja y pulsa <b>Generate token</b>.</li>
+          <li><b>Copia el token</b> (empieza por <code>ghp_</code>). ⚠ GitHub solo lo enseña <b>una vez</b>: si cierras la página sin copiarlo, tendrás que generar otro.</li>
+        </ol>
+        <h4>2 · Conectar este dispositivo</h4>
+        <ol>
+          <li>Pega el token en la casilla <b>Token de GitHub</b> y pulsa <b>Conectar</b>.</li>
+          <li>Verás <b>“☁ Sincronizado con GitHub”</b>. La primera vez se crea un gist secreto llamado <i>plan-estudio.json</i> en tu cuenta.</li>
+        </ol>
+        <h4>3 · Tus otros dispositivos</h4>
+        <ol>
+          <li>Abre la web en el otro dispositivo, ve a <b>Horario → Guardar y sincronizar</b> y pega un token.</li>
+          <li>Puedes usar <b>el mismo token</b> (guárdalo en tu gestor de contraseñas) o <b>crear uno nuevo</b> para cada dispositivo: ambos funcionan, porque la web busca el gist en tu cuenta.</li>
+          <li>Si el otro dispositivo ya tenía tareas que no quieres perder, antes de conectar haz <b>Exportar copia</b> allí.</li>
+        </ol>
+        <h4>Si algo falla</h4>
+        <ul>
+          <li><b>“Token de GitHub no válido”</b>: ha caducado, lo has borrado o no tiene el permiso <i>gist</i>. Crea otro y vuelve a conectar.</li>
+          <li><b>“Sin conexión”</b>: no pasa nada, se guarda en el dispositivo y se sube cuando vuelva internet (o pulsa 🔄 Sincronizar ahora).</li>
+          <li>Para quitar el acceso: en GitHub, <b>Settings → Developer settings → Tokens (classic)</b> → <b>Delete</b>. Tu plan sigue en el gist y en tus dispositivos.</li>
+          <li>Para ver tu gist: <a href="https://gist.github.com/" target="_blank" rel="noopener">gist.github.com</a> → tus gists → <i>plan-estudio.json</i>.</li>
+        </ul>
+      </div></details>`:
+    `<details class="ghhelp" ${ghOn()?'':'open'}><summary>📖 Guía paso a paso${ghOn()?': añadir otro dispositivo':''}</summary>
+      <div class="ghg">
+        <h4>1 · Crear el token (una vez)</h4>
+        <ol>
+          <li>Inicia sesión en <b>github.com</b> con tu cuenta.</li>
+          <li>Abre <a href="https://github.com/settings/tokens/new?scopes=gist&description=Plan%20de%20estudio" target="_blank" rel="noopener">este enlace</a>. Ya viene preparado con el nombre <i>Plan de estudio</i> y el permiso <b>gist</b> marcado.
+            <small>Si prefieres llegar a mano: foto de perfil → <b>Settings</b> → abajo del todo <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Tokens (classic)</b> → <b>Generate new token (classic)</b>.</small></li>
+          <li>En <b>Expiration</b> elige <b>No expiration</b> (o 1 año). Si caduca, tendrás que crear otro.</li>
+          <li>En la lista de permisos deja marcado <b>solo “gist”</b>. No hace falta nada más.</li>
+          <li>Baja y pulsa <b>Generate token</b>.</li>
+          <li><b>Copia el token</b> (empieza por <code>ghp_</code>). ⚠ GitHub solo lo enseña <b>una vez</b>: si cierras la página sin copiarlo, tendrás que generar otro.</li>
+        </ol>
+        <h4>2 · Conectar este dispositivo</h4>
+        <ol>
+          <li>Pega el token en la casilla <b>Token de GitHub</b> y pulsa <b>Conectar</b>.</li>
+          <li>Verás <b>“☁ Sincronizado con GitHub”</b>. La primera vez se crea un gist secreto llamado <i>plan-estudio.json</i> en tu cuenta.</li>
+        </ol>
+        <h4>3 · Tus otros dispositivos</h4>
+        <ol>
+          <li>Abre la web en el otro dispositivo, ve a <b>Horario → Guardar y sincronizar</b> y pega un token.</li>
+          <li>Puedes usar <b>el mismo token</b> (guárdalo en tu gestor de contraseñas) o <b>crear uno nuevo</b> para cada dispositivo: ambos funcionan, porque la web busca el gist en tu cuenta.</li>
+          <li>Si el otro dispositivo ya tenía tareas que no quieres perder, antes de conectar haz <b>Exportar copia</b> allí.</li>
+        </ol>
+        <h4>Si algo falla</h4>
+        <ul>
+          <li><b>“Token de GitHub no válido”</b>: ha caducado, lo has borrado o no tiene el permiso <i>gist</i>. Crea otro y vuelve a conectar.</li>
+          <li><b>“Sin conexión”</b>: no pasa nada, se guarda en el dispositivo y se sube cuando vuelva internet (o pulsa 🔄 Sincronizar ahora).</li>
+          <li>Para quitar el acceso: en GitHub, <b>Settings → Developer settings → Tokens (classic)</b> → <b>Delete</b>. Tu plan sigue en el gist y en tus dispositivos.</li>
+          <li>Para ver tu gist: <a href="https://gist.github.com/" target="_blank" rel="noopener">gist.github.com</a> → tus gists → <i>plan-estudio.json</i>.</li>
+        </ul>
+      </div></details>
       <div class="row"><label class="field" style="flex:1;min-width:200px">Token de GitHub<input type="password" id="ghtok" placeholder="ghp_…" autocomplete="off"></label><button class="btn sm primary" data-act="ghon" style="align-self:flex-end">Conectar</button></div>
       <p class="lead" style="margin:8px 0 0;font-size:12px">El token solo se guarda en este navegador. El gist es secreto (no aparece en tu perfil), pero cualquiera con su enlace podría verlo.</p>`}`}
     <div class="sub-h" style="margin-top:14px">Copia de seguridad</div>
