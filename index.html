@@ -167,7 +167,15 @@ button.dhrs:hover{background:#eef6e8}
 .mcell{background:#fff;border:1.5px solid #b9c1d3;border-radius:8px;min-height:96px;padding:3px 4px 4px;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .mcell.out{opacity:.45}
 .mcell.tod{border:2.5px solid var(--green)}
-.mcell.eve{background:#fff6e0;border-color:#e8c47a}
+.mcell.eve{background:#fdf4f5;border:1.5px dashed #e58a98}
+.mcell.deliv{background:#fff1d6;border:2.5px solid #f08c00;box-shadow:inset 0 4px 0 #f08c00}
+.day.deliv{border-color:#f08c00;box-shadow:0 0 0 3px #ffd591}
+.dbadges{display:flex;flex-wrap:wrap;gap:3px;margin:1px 1px 3px}
+.dbadges.big{margin:2px 10px 6px}
+.dbadge{display:inline-flex;align-items:center;gap:4px;background:#f08c00;color:#fff;border-radius:6px;padding:1px 6px 1px 4px;font-weight:800;font-size:12px;line-height:1.35;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.dbadge::before{content:'📄';display:none}
+.dbadge i{font-style:normal;font-size:9px;letter-spacing:.6px;background:rgba(255,255,255,.25);border-radius:3px;padding:0 3px}
+.dbadges.big .dbadge{font-size:14px;padding:3px 9px 3px 5px}.dbadges.big .dbadge i{font-size:10.5px}
 .mcell.exam{background:#fde3e6;border-color:#e58a98}
 .mcell.past::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1px),rgba(31,42,74,.55) 50%,transparent calc(50% + 1px))}
 .mnum{border:0;background:transparent;font-weight:800;font-size:14px;padding:0 3px;align-self:flex-start;border-radius:5px;cursor:pointer;color:var(--navy)}
@@ -197,7 +205,8 @@ button.dhrs:hover{background:#eef6e8}
 @media (max-width:560px){
   .bmg{gap:2px}.mcell{min-height:70px;padding:2px;border-radius:6px}
   .mnum{font-size:12px;padding:0 2px}.mnote{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:normal;overflow-wrap:anywhere}
-  .mchip{font-size:13px}.mfree{display:none}.mh{min-height:16px;gap:1px 3px}
+  .mchip{font-size:13px}.mfree{display:none}
+  .dbadge{font-size:10px;padding:0 4px}.dbadge i{display:none}.dbadge::before{display:inline}.mh{min-height:16px;gap:1px 3px}
 }
 .nextbox{background:#fff;border:2px solid var(--navy);border-radius:var(--r);padding:9px 11px;order:3}
 .nextbox summary{cursor:pointer;font-weight:700;font-size:14.5px;list-style:none;display:flex;align-items:center;gap:7px}
@@ -786,15 +795,16 @@ function dayCard(d){
   const tot=cap(d,'am')+cap(d,'pm'),u=used(d,'am')+used(d,'pm');
   const dls=S.tasks.filter(t=>t.deadline===d);
   const notes=[];if(c.note)notes.push(esc(c.note));
-  const subs=[...new Set(dls.filter(t=>!isDone(t)).map(t=>(t.exam?'EXAMEN · ':'ENTREGA · ')+t.subject))];subs.forEach(su=>notes.push(esc(su)));
+  const subs=[...new Set(dls.filter(t=>!isDone(t)&&t.exam).map(t=>'EXAMEN · '+t.subject))];subs.forEach(su=>notes.push(esc(su)));
   let starter=null;
   if(d>=today()){const ord=[...sortBlocks(dayBlocks(d,'am')),...sortBlocks(dayBlocks(d,'pm'))].filter(b=>b.status!=='done');if(ord.length&&T(ord[0].taskId)?.easy)starter=ord[0].id;}
   const past=d<today();
   const outr=!inRange(d);
-  return `<article class="day ${past?'past':''} ${d===today()?'today':''} ${outr?'outr':''}" id="day-${d}">
+  return `<article class="day ${delivsOn(d).length?'deliv':''} ${past?'past':''} ${d===today()?'today':''} ${outr?'outr':''}" id="day-${d}">
     <div class="dh"><div class="dnum">${dt.getDate()}</div><div class="dwd">${WDL[dt.getDay()]}<small>${d===today()?'hoy':MON[dt.getMonth()]}</small></div>
       <button class="dhrs ${u>tot+EPS?'over':''}" data-act="dayedit" data-d="${d}" title="Cambiar horas de este día">${fmtH(cap(d,'am')).replace('h','')} + ${fmtH(cap(d,'pm'))}</button></div>
     ${outr?`<div class="outnote">Después de “planificar hasta” (${fmtDay(S.range.end)}) · el plan automático no llega aquí</div>`:''}
+    ${delivsOn(d).length?`<div class="dbadges big">${delivBadges(d)}</div>`:''}
     ${notes.length?`<div class="dnote">${notes.join('<br>')}</div>`:''}
     ${slotHtml(d,'am',starter)}<div class="dash"></div>${slotHtml(d,'pm',starter)}
     <div class="dfoot"></div>
@@ -830,6 +840,8 @@ function monthHtml(){
 }
 function viewStats(ds7){const k=sum(ds7,d=>cap(d,'am')+cap(d,'pm'));const u=sum(S.blocks.filter(b=>b.zone==='day'&&ds7.includes(b.date)),b=>b.h);const dn=sum(S.blocks.filter(b=>b.zone==='day'&&b.status==='done'&&ds7.includes(b.date)),b=>b.h);return {k,u,dn};}
 function weekStats(w){const ds7=weekDates(w);const k=sum(ds7,d=>cap(d,'am')+cap(d,'pm'));const u=sum(S.blocks.filter(b=>b.zone==='day'&&ds7.includes(b.date)),b=>b.h);const dn=sum(S.blocks.filter(b=>b.zone==='day'&&b.status==='done'&&ds7.includes(b.date)),b=>b.h);return {k,u,dn};}
+function delivsOn(d){const seen=new Set();return S.tasks.filter(t=>t.deadline===d&&!t.exam&&!isDone(t)).filter(t=>{const k=t.subject+'|'+t.name;if(seen.has(k))return false;seen.add(k);return true;});}
+function delivBadges(d,cls=''){return delivsOn(d).map(t=>`<span class="dbadge ${cls}" style="--c:${color(t.subject)[1]};--l:${color(t.subject)[0]}" title="${esc(t.name)}"><i>ENTREGA</i>${esc(t.subject)}</span>`).join('');}
 function isExamDay(d){return S.tasks.some(t=>t.exam&&t.deadline===d&&!isDone(t))||/exam/i.test((S.days[d]&&S.days[d].note)||'');}
 function chipsFor(d,s){
   const bl=dayBlocks(d,s);const by={};
@@ -847,10 +859,12 @@ function bigMonthHtml(){
     return `<div class="mh ${u>k+EPS?'over':''}" data-drop="${x}|${s}">${chipsFor(x,s)}${f>0&&!isPast(x,s)?`<span class="mfree">+${fmtH(f)}</span>`:''}</div>`;};
   const cell=x=>{const out=x.slice(0,7)!==ui.month,past=x<today(),ex=isExamDay(x);
     const notes=[];const nt=S.days[x]&&S.days[x].note;if(nt)notes.push(esc(nt));
-    [...new Set(S.tasks.filter(t=>t.deadline===x&&!isDone(t)).map(t=>(t.exam?'':'📄 ')+t.subject))].filter(su=>!(nt||'').toLowerCase().includes(su.replace('📄 ','').toLowerCase())).forEach(su=>notes.push(esc(su)));
+    [...new Set(S.tasks.filter(t=>t.deadline===x&&t.exam&&!isDone(t)).map(t=>t.subject))].filter(su=>!(nt||'').toLowerCase().includes(su.toLowerCase())).forEach(su=>notes.push(esc(su)));
+    const dv=delivsOn(x).length>0;
     const eve=S.tasks.find(t=>t.exam&&!isDone(t)&&t.deadline&&(t.deadline===addD(x,1)));
-    return `<div class="mcell ${out?'out':''} ${eve&&!ex?'eve':''} ${past?'past':''} ${ex?'exam':''} ${x===today()?'tod':''}">
+    return `<div class="mcell ${dv?'deliv':''} ${out?'out':''} ${eve&&!ex?'eve':''} ${past?'past':''} ${ex?'exam':''} ${x===today()?'tod':''}">
       <button class="mnum" data-act="mday" data-d="${x}" title="Ver este día en detalle">${pd(x).getDate()}</button>
+      ${dv?`<div class="dbadges">${delivBadges(x)}</div>`:''}
       ${notes.length?`<div class="mnote ${ex?'':'ent'}">${ex?'⚠ ':''}${notes.join(' · ')}</div>`:''}
       ${half(x,'am')}<div class="mdash"></div>${half(x,'pm')}
     </div>`;};
@@ -1331,13 +1345,18 @@ async function buildMonthCanvas(){
       c.globalAlpha=1;cx+=w+10;});};
   rows.forEach((r,ri)=>r.forEach((x0,ci)=>{
     const x=M+ci*cw,yy=TOP+ri*CH,out=x0.slice(0,7)!==ui.month,ex=isExamDay(x0),past=x0<today();
-    c.fillStyle=ex?'#f8d7dc':'#fffdf9';c.fillRect(x,yy,cw,CH);
+    const dvs=delivsOn(x0);
+    c.fillStyle=ex?'#f8d7dc':dvs.length?'#ffe9c4':'#fffdf9';c.fillRect(x,yy,cw,CH);
+    if(dvs.length&&!out){c.fillStyle='#f08c00';c.fillRect(x,yy,cw,5);}
     c.globalAlpha=out?0.4:1;
     c.fillStyle='#3a2e25';c.font=`500 24px ${HF}`;c.fillText(String(pd(x0).getDate()),x+8,yy+24);
     const nt=(S.days[x0]&&S.days[x0].note)||'';
-    const subsDl=[...new Set(S.tasks.filter(t=>t.deadline===x0&&!isDone(t)).map(t=>t.subject))].filter(su=>!nt.toLowerCase().includes(su.toLowerCase()));
+    const subsDl=[...new Set(S.tasks.filter(t=>t.deadline===x0&&t.exam&&!isDone(t)).map(t=>t.subject))].filter(su=>!nt.toLowerCase().includes(su.toLowerCase()));
     const note=[nt,...subsDl].filter(Boolean).join(' · ');
-    if(note){c.fillStyle=RED;c.font=`700 19px ${HF}`;c.fillText(fit(c,(ex?'⚠ ':'')+note,cw-44),x+36,yy+23);}
+    let nx=x+36;
+    (dvs.length?['ENTREGA · '+[...new Set(dvs.map(t=>t.subject))].join(', ')]:[]).forEach(lab=>{c.font=`800 12px ${F}`;const bw=Math.min(c.measureText(lab).width+12,x+cw-6-nx);if(bw<30)return;
+      rrect(c,nx,yy+9,bw,19,4);c.fillStyle='#f08c00';c.fill();c.fillStyle='#fff';c.fillText(fit(c,lab,bw-10),nx+6,yy+23);nx+=bw+4;});
+    if(note){c.fillStyle=RED;c.font=`700 19px ${HF}`;const room=x+cw-8-nx;if(room>30)c.fillText(fit(c,(ex?'⚠ ':'')+note,room),nx,yy+23);}
     // mitades
     const mid=yy+CH/2+10;
     ['am','pm'].forEach((s,si)=>{const top=si?mid:yy+32,bot=si?yy+CH:mid;
