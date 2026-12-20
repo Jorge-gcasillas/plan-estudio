@@ -56,9 +56,20 @@ input,select{font:inherit;color:var(--navy)}
 .topin{max-width:1400px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{font-weight:800;font-size:19px;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
 .brand .hand{font-size:26px;color:var(--green);font-weight:700}
-.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:999px}
-.tabs button{border:0;background:transparent;padding:7px 14px;border-radius:999px;font-weight:600;font-size:14px}
-.tabs button.on{background:var(--navy);color:#fff}
+.tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);padding:4px;border-radius:999px}
+.tabs .knob{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);background:var(--navy);border-radius:999px;transform:translateX(calc(var(--i,0)*100%));transition:transform .22s cubic-bezier(.4,.1,.2,1);box-shadow:0 2px 6px rgba(31,42,74,.25)}
+.tabs button{position:relative;z-index:1;border:0;background:transparent;padding:7px 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--navy);transition:color .2s}
+.tabs button.on{color:#fff}
+#app{will-change:opacity,transform}
+.fx-outl{animation:outL .18s ease forwards}.fx-outr{animation:outR .18s ease forwards}
+.fx-inr{animation:inR .24s ease}.fx-inl{animation:inL .24s ease}
+#app.out-r{animation:outL .17s ease forwards}#app.out-l{animation:outR .17s ease forwards}
+#app.in-r{animation:inR .24s ease}#app.in-l{animation:inL .24s ease}
+@keyframes outL{to{opacity:0;transform:translateX(-14px)}}
+@keyframes outR{to{opacity:0;transform:translateX(14px)}}
+@keyframes inR{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#app.out-r,#app.out-l,#app.in-r,#app.in-l{animation:none}.tabs .knob,.pswitch .knob{transition:none}}
 .sync{margin-left:auto;font-size:12px;color:var(--muted)}
 
 @media (max-width:560px){
@@ -189,8 +200,11 @@ button.dhrs:hover{background:#eef6e8}
 .ghg code{background:var(--soft);border-radius:4px;padding:0 4px;font-size:12.5px}
 .ghsteps{margin:0 0 10px;padding-left:20px;font-size:13.5px;line-height:1.5}
 .ghsteps a{color:var(--navy);font-weight:700}
-.pmode{margin-bottom:10px}
-.pmode button{padding:6px 14px;font-size:13.5px}
+.pswitch{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--soft);padding:4px;border-radius:999px;min-width:190px}
+.pswitch .knob{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--navy);border-radius:999px;transition:transform .2s ease;box-shadow:0 2px 6px rgba(31,42,74,.25)}
+.pswitch.mes .knob{transform:translateX(100%)}
+.pswitch button{position:relative;z-index:1;border:0;background:transparent;padding:7px 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--navy);transition:color .2s}
+.pswitch button.on{color:#fff}
 .bmg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:4px}
 .bmh span{text-align:center;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.6px}
 .mcell{background:#fff;border:1.5px solid #b9c1d3;border-radius:8px;min-height:96px;padding:3px 4px 4px;display:flex;flex-direction:column;position:relative;overflow:hidden}
@@ -388,6 +402,118 @@ table.dt{width:100%;border-collapse:collapse}
 .seg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .warnbox{background:#fdecee;border:1.5px solid #f0a8b3;color:#7d0a1d;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
 .okbox{background:#ecf7e2;border:1.5px solid #a9d68a;color:#2c5d0b;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
+
+
+/* ---------- iconos ---------- */
+.ico{width:20px;height:20px;flex:none;vertical-align:middle}
+.ico.sm{width:15px;height:15px}
+.brand{display:flex;align-items:center;gap:10px}
+.bico .ico{width:30px;height:30px;color:var(--navy)}
+.bpill{display:inline-flex;align-items:center;gap:6px;background:#e4f3d8;color:#2f6f12;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px}
+.bpill .ico{width:15px;height:15px;color:#3f9a1f}
+.menu>button,.menu .mitem{display:flex;align-items:center;gap:10px}
+.menu .mitem{padding:9px 10px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.menu .mitem:hover{background:var(--soft)}
+.menu .ico{width:18px;height:18px}
+#btn-more{display:inline-flex;align-items:center;gap:5px}
+.lnk{display:inline-flex;align-items:center;gap:4px}
+/* ---------- Horario ---------- */
+.hor{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.hcard{background:#fff;border:1.5px solid #dde2ec;border-radius:20px;box-shadow:0 2px 10px rgba(31,42,74,.05);padding:6px 0}
+.hrow{display:flex;align-items:flex-start;gap:16px;padding:14px 20px}
+.hrow.click{cursor:pointer}
+.hic{flex:none;width:54px;height:54px;border-radius:999px;background:var(--soft);display:grid;place-items:center;color:var(--navy)}
+.hic .ico{width:26px;height:26px}
+.hic.dark{background:var(--navy);color:#fff}
+.ghmark{width:30px;height:30px}
+.hmain{flex:1;min-width:0}
+.hmain h3{margin:2px 0 3px;font-size:19px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hmain p{margin:0;color:var(--muted);font-size:14px;line-height:1.4}
+.hside{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.hbadge{background:var(--soft);color:var(--navy);font-weight:800;border-radius:999px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.hbadge.sm{font-size:13px;padding:3px 10px}
+.hchev{color:var(--navy);display:grid;place-items:center}
+.hsub{font-size:13px;color:var(--muted)}.hsub b{color:var(--navy)}
+.hbar{height:10px;border-radius:999px;background:#e6eaf2;margin-top:12px;overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--navy);border-radius:999px}
+.hbody{border-top:1px solid #eceff5;padding:12px 20px 14px}
+.hbody.tight{padding-top:4px}
+.hlist{display:flex;flex-direction:column}
+.hline{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f2f6}
+.hline:last-child{border-bottom:0}
+.hdn{flex:1;font-weight:700;font-size:15.5px;min-width:110px}
+.hpill{display:flex;align-items:center;gap:8px;background:#f3f5f9;border-radius:12px;padding:6px 12px;cursor:text}
+.hpill .ico{width:22px;height:22px;color:var(--navy)}
+.hpv{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.hpv>span{font-weight:700;font-size:17px;white-space:nowrap}
+.hpv input{width:38px;border:0;background:transparent;font:inherit;text-align:right;padding:0;-moz-appearance:textfield}
+.hpv input::-webkit-outer-spin-button,.hpv input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.hpv input:focus{outline:2px solid #b9c3dc;border-radius:4px}
+.hpv small{font-size:11.5px;color:var(--muted)}
+.htot{width:46px;text-align:right;font-family:Caveat,cursive;font-size:22px;font-weight:700;color:var(--green)}
+.hnote{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.hnoteinp{flex:1;min-width:110px;border:1.5px solid #d3d9e6;border-radius:12px;padding:10px 12px;font-size:14px;background:#fff}
+.hico-btn{border:0;background:transparent;color:var(--navy);padding:6px;border-radius:8px;display:grid;place-items:center}
+.hico-btn:hover{background:#fdecee;color:var(--red)}
+.hico-btn .ico{width:22px;height:22px}
+.hadd{width:100%;margin-top:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:14px;padding:11px;font-weight:700;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+.hadd:hover{background:var(--soft)}
+.haddrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.hdate{position:relative;display:inline-flex;align-items:center;gap:10px;border:1.5px solid #d3d9e6;border-radius:14px;padding:9px 14px;background:#fff;font-weight:700;font-size:16px;cursor:pointer;white-space:nowrap;flex:none}
+.hdate .ico{width:22px;height:22px}
+.hdate .ico.sm{width:17px;height:17px}
+.hrow .hdate input[type=date]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.haddrow .hdate input{border:0;font:inherit;background:transparent}
+.hinfo{display:flex;align-items:center;gap:10px;margin:0 20px 12px 90px;background:#f3f5f9;border-radius:12px;padding:9px 14px;font-size:14px;flex-wrap:wrap}
+.hinfo .ico{width:20px;height:20px}
+.hinfo span{flex:1}
+.hlink{border:0;background:transparent;color:var(--navy);font-weight:700;text-decoration:underline;padding:0}
+.hstat{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 13px;font-weight:700;font-size:13.5px;background:#eef0f4;color:var(--muted);white-space:nowrap}
+.hstat.ok{background:#e6f6e6;color:#1f7a2e}
+.hstat .ico{width:18px;height:18px}
+.hbig{width:100%;margin:8px 0 0;border:0;background:var(--navy);color:#fff;border-radius:14px;padding:13px;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+.hbig:hover{background:var(--navy2)}
+.htok{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;border:1.5px solid #d3d9e6;border-radius:14px;padding:4px 12px;background:#fff}
+.htok input{flex:1;border:0;padding:8px 0;font-size:14.5px;background:transparent;min-width:0}
+.htok input:focus{outline:none}
+.hguide{margin-top:12px;border:1.5px solid #e2e6ee;border-radius:14px;background:#fafbfd}
+.hguide summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:10px 14px;font-weight:700;font-size:14px}
+.hguide summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+.hguide[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+.hguide summary::-webkit-details-marker{display:none}
+.hopt{display:flex;align-items:center;gap:14px;padding:12px 0 6px;border-top:1px solid #eceff5;margin-top:12px;width:100%}
+.hopt .hmain b{font-size:16px}
+.hopt .hmain p{font-size:13.5px}
+.hic2{width:36px;display:grid;place-items:center;color:var(--navy)}
+.hic2 .ico{width:24px;height:24px}
+.hgest{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px;padding:8px 14px;font-weight:700;font-size:14.5px}
+.hgest:hover{background:var(--soft)}
+.rmenu2{left:auto;right:0}
+.lnkrow{border:0;border-top:1px solid #eceff5;background:transparent;text-align:left;color:var(--muted);margin-top:4px}
+.lnkrow .lt{font-size:15px}
+.lnkrow:hover{color:var(--navy)}
+.hreset{align-self:center;border:0;background:transparent;color:var(--navy);font-weight:700;font-size:15.5px;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px}
+.hreset:hover{background:#fdecee;color:var(--red)}
+@media (max-width:560px){
+  .hrow{padding:12px 14px;gap:12px}.hic{width:44px;height:44px}.hic .ico{width:22px;height:22px}
+  .hmain h3{font-size:17px}.hmain p{font-size:13px}
+  .hbody{padding:10px 14px 12px}
+  .hline{flex-wrap:wrap;gap:8px}.hdn{min-width:100%;font-size:15px}
+  .hline .hpill{flex:1}
+  .htot{width:auto}
+  .hline.sp .hnoteinp{min-width:0;flex:1 1 60%}
+  .hinfo{margin:0 14px 12px}
+  .hrow .hdate{font-size:14px;padding:7px 10px}
+  .hrow{flex-wrap:wrap;position:relative}
+  .hrow .hmain{flex:1 1 calc(100% - 60px)}
+  .hrow>.hchev{position:absolute;top:16px;right:14px}
+  .hrow>.hmain h3{padding-right:26px}
+  .hside{flex-direction:row;align-items:center;width:100%;padding-left:56px;gap:10px}
+  .hside .hchev{position:absolute;top:16px;right:14px}
+  .hside .hsub{margin-left:auto}
+  .hrow>.hdate,.hrow>.hstat{margin-left:56px}
+  .bpill{display:none}
+}
 
 /* tour */
 #tour{position:relative;z-index:70}
@@ -801,24 +927,25 @@ function computeAlerts(){
 }
 
 /* ======================= render ======================= */
+const TABS=['plan','tasks','days'];
 function render(){
   document.body.classList.toggle('moving',!!ui.moving);
   const alerts=S.tasks.length?computeAlerts().filter(a=>a.lvl!=='ok'):[];
   const nRed=alerts.filter(a=>a.lvl==='red').length;
   document.getElementById('topin').innerHTML=`
     <div class="brand">📒 <span class="bt">Plan de estudio</span> <span class="hand">sin agobios</span></div>
-    <nav class="tabs" id="tabs">${[['plan','Plan'],['tasks','Tareas'],['days','Horario']].map(([k,l])=>`<button class="${ui.tab===k?'on':''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</nav>
+    <nav class="tabs" id="tabs" style="--i:${TABS.indexOf(ui.tab)}"><span class="knob"></span>${[['plan','Plan'],['tasks','Tareas'],['days','Horario']].map(([k,l])=>`<button class="${ui.tab===k?'on':''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</nav>
     <div class="hacts">
       <button class="btn primary sm2" data-act="plan" id="btn-plan">✨ Crear plan</button>
-      <div class="more"><button class="btn sm2 ghostb" data-act="moremenu" id="btn-more">··· Más ▾${alerts.length?`<span class="mdot ${nRed?'red':''}"></span>`:''}</button>
+      <div class="more"><button class="btn sm2 ghostb" data-act="moremenu" id="btn-more">${ic('more')} Más ${ic('down','sm')}${alerts.length?`<span class="mdot ${nRed?'red':''}"></span>`:''}</button>
         ${ui.moreOpen?`<div class="menu">
-          <button data-act="spare">⚡ Me sobra tiempo</button>
-          <button data-act="export">⬇ Exportar (imagen / PDF)</button>
-          <button data-act="showalerts">${alerts.length?(nRed?'⚠':'●'):'✓'} Avisos${alerts.length?` (${alerts.length})`:' · todo en orden'}</button>
-          <button data-act="tour">❓ Ver los pasos</button>
+          <button data-act="spare">${ic('bulb')} Me sobra tiempo</button>
+          <button data-act="export">${ic('dl')} Exportar (imagen / PDF)</button>
+          <button data-act="showalerts">${alerts.length?ic('warn'):ic('check')} Avisos${alerts.length?` (${alerts.length})`:' · todo en orden'}</button>
+          <button data-act="tour">${ic('help')} Ver los pasos</button>
         </div>`:''}</div>
     </div>
-    <div class="hright"><button class="lnk" data-act="undo" ${undoStack.length?'':'disabled'}>↶ Deshacer</button><span class="sync" id="sync">${esc(ui.syncText||'Guardado en este dispositivo')}</span></div>`;
+    <div class="hright"><button class="lnk" data-act="undo" ${undoStack.length?'':'disabled'}>${ic('left','sm')} Deshacer</button><span class="sync" id="sync">${esc(ui.syncText||'Guardado en este dispositivo')}</span></div>`;
   const app=document.getElementById('app');
   app.innerHTML=ui.tab==='plan'?renderPlan():ui.tab==='tasks'?renderTasks():renderDays();
   renderModal();
@@ -991,7 +1118,7 @@ function renderPlan(){
     </aside>
     <section class="weekcol">
       <div class="planbar">
-        <div class="seg pmode"><button class="${ui.pmode!=='mes'?'on':''}" data-act="pmode" data-v="dias">📋 Detalle</button><button class="${ui.pmode==='mes'?'on':''}" data-act="pmode" data-v="mes">🗓 Mes</button></div>
+        <div class="pswitch pmode ${ui.pmode==='mes'?'mes':''}" role="tablist"><span class="knob"></span><button class="${ui.pmode!=='mes'?'on':''}" data-act="pmode" data-v="dias">Detalle</button><button class="${ui.pmode==='mes'?'on':''}" data-act="pmode" data-v="mes">Mes</button></div>
         <div class="rnav"><button class="calnav sm" data-act="${ui.pmode==='mes'?'mprev':'wprev'}" aria-label="Anterior">‹</button>
           <button class="rlab" ${ui.pmode==='mes'?'':'data-act="rangemenu"'}>${ui.pmode==='mes'?(()=>{const [yy,mm]=(ui.month||viewStart().slice(0,7)).split('-').map(Number);return MONL[mm-1]+' '+yy;})():shortRange(wd)+' ▾'}</button>
           <button class="calnav sm" data-act="${ui.pmode==='mes'?'mnext':'wnext'}" aria-label="Siguiente">›</button>
@@ -1047,117 +1174,141 @@ function renderTasks(){
   </section>`:''}`;
 }
 
+/* ---------- iconos (trazo, mismo estilo que el catálogo) ---------- */
+const ICONS={
+  cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><circle cx="8" cy="14" r=".9" fill="currentColor"/><circle cx="12" cy="14" r=".9" fill="currentColor"/><circle cx="16" cy="14" r=".9" fill="currentColor"/><circle cx="8" cy="17.5" r=".9" fill="currentColor"/><circle cx="12" cy="17.5" r=".9" fill="currentColor"/>',
+  calplus:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 10h18M12 13v6M9 16h6"/>',
+  calstar:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="M12 12.6l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="currentColor" stroke="none"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><path d="M12 12l7-7M16 3.5l3 .2.2 3"/>',
+  bars:'<rect x="4" y="13" width="4" height="7" rx="1.2" fill="currentColor" stroke="none"/><rect x="10" y="9" width="4" height="11" rx="1.2" fill="currentColor" stroke="none"/><rect x="16" y="4" width="4" height="16" rx="1.2" fill="currentColor" stroke="none"/>',
+  sun:'<circle cx="12" cy="12" r="4.2" fill="#f2b134" stroke="none"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" stroke="#f2b134"/>',
+  moon:'<path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z" fill="currentColor" stroke="none"/>',
+  trash:'<path d="M4 6.5h16M9.5 6.5V4h5v2.5M6 6.5l1 13.2c.1 1 .9 1.8 1.9 1.8h6.2c1 0 1.8-.8 1.9-1.8L18 6.5M10 10.5v7M14 10.5v7"/>',
+  down:'<path d="M6 9l6 6 6-6"/>',up:'<path d="M18 15l-6-6-6 6"/>',right:'<path d="M9 18l6-6-6-6"/>',left:'<path d="M15 18l-6-6 6-6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  check:'<circle cx="12" cy="12" r="10" fill="#3fb950" stroke="none"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#fff" stroke-width="2.4"/>',
+  info:'<circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1" fill="currentColor" stroke="none"/>',
+  warn:'<path d="M12 3.5L2.5 20h19z" stroke="#e8891a"/><path d="M12 10v4.5" stroke="#e8891a"/><circle cx="12" cy="17.3" r="1" fill="#e8891a" stroke="none"/>',
+  sync:'<path d="M20.5 12a8.5 8.5 0 0 1-14.8 5.7L3.5 15.5M3.5 12a8.5 8.5 0 0 1 14.8-5.7l2.2 2.2M20.5 3.5v5h-5M3.5 20.5v-5h5"/>',
+  db:'<ellipse cx="12" cy="5.5" rx="8" ry="3" fill="currentColor" stroke="none"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13" fill="currentColor" stroke="none"/><path d="M4 10c0 1.7 3.6 3 8 3s8-1.3 8-3M4 14.5c0 1.7 3.6 3 8 3s8-1.3 8-3" stroke="#fff" stroke-width="1.6"/>',
+  edit:'<path d="M15.5 4.5l4 4L8 20l-4.5.5L4 16z" fill="currentColor" stroke="none"/>',
+  dl:'<path d="M12 3.5v11M7 10l5 5 5-5M4 19.5h16"/>',ul:'<path d="M12 15.5v-11M7 9l5-5 5 5M4 19.5h16"/>',
+  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.3"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/>',
+  bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  logout:'<path d="M9.5 20.5h-4a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h4M15.5 16.5L20 12l-4.5-4.5M20 12H9"/>',
+  cloud:'<path d="M17.5 19.5h-11a4.5 4.5 0 0 1-.4-9 6 6 0 0 1 11.6-1.2 5.1 5.1 0 0 1-.2 10.2z"/><path d="M9 14.5l2 2 4-4"/>',
+  leaf:'<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15" fill="currentColor" stroke="none"/><path d="M4 21c3-5 6-8 10-10" stroke="#fff"/>',
+  fileimp:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 3l5 5h-5zM19 8v5"/><path d="M18 15v6M15 18h6"/>',
+  fileexp:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M14 3l5 5h-5zM9 12h6M9 15.5h3"/><path d="M18 14v7M15.5 18.5L18 21l2.5-2.5"/>',
+  more:'<circle cx="5" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.8" fill="currentColor" stroke="none"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5M18.5 4.5L21 7"/>',
+};
+function ic(n,cls=''){return `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;}
+const GHMARK='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTgiIGhlaWdodD0iOTYiIHZpZXdCb3g9IjAgMCA5OCA5NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzczMF8yNzEzNikiPgo8cGF0aCBkPSJNNDEuNDM5NSA2OS4zODQ4QzI4LjgwNjYgNjcuODUzNSAxOS45MDYyIDU4Ljc2MTcgMTkuOTA2MiA0Ni45OTAyQzE5LjkwNjIgNDIuMjA1MSAyMS42Mjg5IDM3LjAzNzEgMjQuNSAzMy41OTE4QzIzLjI1NTkgMzAuNDMzNiAyMy40NDczIDIzLjczNDQgMjQuODgyOCAyMC45NTlDMjguNzEwOSAyMC40ODA1IDMzLjg3ODkgMjIuNDkwMiAzNi45NDE0IDI1LjI2NTZDNDAuNTc4MSAyNC4xMTcyIDQ0LjQwNjIgMjMuNTQzIDQ5LjA5NTcgMjMuNTQzQzUzLjc4NTIgMjMuNTQzIDU3LjYxMzMgMjQuMTE3MiA2MS4wNTg2IDI1LjE2OTlDNjQuMDI1NCAyMi40OTAyIDY5LjI4OTEgMjAuNDgwNSA3My4xMTcyIDIwLjk1OUM3NC40NTcgMjMuNTQzIDc0LjY0ODQgMzAuMjQyMiA3My40MDQzIDMzLjQ5NjFDNzYuNDY2OCAzNy4xMzI4IDc4LjA5MzcgNDIuMDEzNyA3OC4wOTM3IDQ2Ljk5MDJDNzguMDkzNyA1OC43NjE3IDY5LjE5MzQgNjcuNjYyMSA1Ni4zNjkxIDY5LjI4OTFDNTkuNjIzIDcxLjM5NDUgNjEuODI0MiA3NS45ODgzIDYxLjgyNDIgODEuMjUyTDYxLjgyNDIgOTEuMjA1MUM2MS44MjQyIDk0LjA3NjIgNjQuMjE2OCA5NS43MDMxIDY3LjA4NzkgOTQuNTU0N0M4NC40MTAyIDg3Ljk1MTIgOTggNzAuNjI4OSA5OCA0OS4xOTE0Qzk4IDIyLjEwNzQgNzUuOTg4MyA2LjY5NTM5ZS0wNyA0OC45MDQzIDQuMzA5ZS0wN0MyMS44MjAzIDEuOTIyNjFlLTA3IC0xLjk0NzllLTA3IDIyLjEwNzQgLTQuMzM0M2UtMDcgNDkuMTkxNEMtNi4yMDYzMWUtMDcgNzAuNDM3NSAxMy40OTQxIDg4LjA0NjkgMzEuNjc3NyA5NC42NTA0QzM0LjI2MTcgOTUuNjA3NCAzNi43NSA5My44ODQ4IDM2Ljc1IDkxLjMwMDhMMzYuNzUgODMuNjQ0NUMzNS40MTAyIDg0LjIxODggMzMuNjg3NSA4NC42MDE2IDMyLjE1NjIgODQuNjAxNkMyNS44Mzk4IDg0LjYwMTYgMjIuMTA3NCA4MS4xNTYzIDE5LjQyNzcgNzQuNzQ0MUMxOC4zNzUgNzIuMTYwMiAxNy4yMjY2IDcwLjYyODkgMTUuMDI1NCA3MC4zNDE4QzEzLjg3NyA3MC4yNDYxIDEzLjQ5NDEgNjkuNzY3NiAxMy40OTQxIDY5LjE5MzRDMTMuNDk0MSA2OC4wNDQ5IDE1LjQwODIgNjcuMTgzNiAxNy4zMjIzIDY3LjE4MzZDMjAuMDk3NyA2Ny4xODM2IDIyLjQ5MDIgNjguOTA2MyAyNC45Nzg1IDcyLjQ0NzNDMjYuODkyNiA3NS4yMjI3IDI4LjkwMjMgNzYuNDY2OCAzMS4yOTQ5IDc2LjQ2NjhDMzMuNjg3NSA3Ni40NjY4IDM1LjIxODcgNzUuNjA1NSAzNy40MTk5IDczLjQwNDNDMzkuMDQ2OSA3MS43NzczIDQwLjI5MSA3MC4zNDE4IDQxLjQzOTUgNjkuMzg0OFoiIGZpbGw9IndoaXRlIi8+CjwvZz4KPGRlZnM+CjxjbGlwUGF0aCBpZD0iY2xpcDBfNzMwXzI3MTM2Ij4KPHJlY3Qgd2lkdGg9Ijk4IiBoZWlnaHQ9Ijk2IiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=';
+const WDN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MONF=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function fmtNice(d,full){const x=pd(d);const w=WDN[x.getDay()];return full?`${w}, ${x.getDate()} de ${MONF[x.getMonth()]}`:`${w.charAt(0).toUpperCase()+w.slice(1)}, ${x.getDate()} ${MON[x.getMonth()]}`;}
+function ghGuide(){return `      <div class="ghg">
+        <h4>1 · Crear el token (una vez)</h4>
+        <ol>
+          <li>Inicia sesión en <b>github.com</b> con tu cuenta.</li>
+          <li>Abre <a href="https://github.com/settings/tokens/new?scopes=gist&description=Plan%20de%20estudio" target="_blank" rel="noopener">este enlace</a>. Ya viene preparado con el nombre <i>Plan de estudio</i> y el permiso <b>gist</b> marcado.
+            <small>Si prefieres llegar a mano: foto de perfil → <b>Settings</b> → abajo del todo <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Tokens (classic)</b> → <b>Generate new token (classic)</b>.</small></li>
+          <li>En <b>Expiration</b> elige <b>No expiration</b> (o 1 año). Si caduca, tendrás que crear otro.</li>
+          <li>En la lista de permisos deja marcado <b>solo “gist”</b>. No hace falta nada más.</li>
+          <li>Baja y pulsa <b>Generate token</b>.</li>
+          <li><b>Copia el token</b> (empieza por <code>ghp_</code>). ⚠ GitHub solo lo enseña <b>una vez</b>: si cierras la página sin copiarlo, tendrás que generar otro.</li>
+        </ol>
+        <h4>2 · Conectar este dispositivo</h4>
+        <ol>
+          <li>Pega el token en la casilla <b>Token de GitHub</b> y pulsa <b>Conectar</b>.</li>
+          <li>Verás <b>“☁ Sincronizado con GitHub”</b>. La primera vez se crea un gist secreto llamado <i>plan-estudio.json</i> en tu cuenta.</li>
+        </ol>
+        <h4>3 · Tus otros dispositivos</h4>
+        <ol>
+          <li>Abre la web en el otro dispositivo, ve a <b>Horario → GitHub</b> y pega un token.</li>
+          <li>Puedes usar <b>el mismo token</b> (guárdalo en tu gestor de contraseñas) o <b>crear uno nuevo</b> para cada dispositivo: ambos funcionan, porque la web busca el gist en tu cuenta.</li>
+          <li>Si el otro dispositivo ya tenía tareas que no quieres perder, antes de conectar haz <b>Exportar copia</b> allí.</li>
+        </ol>
+        <h4>Si algo falla</h4>
+        <ul>
+          <li><b>“Token de GitHub no válido”</b>: ha caducado, lo has borrado o no tiene el permiso <i>gist</i>. Crea otro y vuelve a conectar.</li>
+          <li><b>“Sin conexión”</b>: no pasa nada, se guarda en el dispositivo y se sube cuando vuelva internet (o pulsa 🔄 Sincronizar ahora).</li>
+          <li>Para quitar el acceso: en GitHub, <b>Settings → Developer settings → Tokens (classic)</b> → <b>Delete</b>. Tu plan sigue en el gist y en tus dispositivos.</li>
+          <li>Para ver tu gist: <a href="https://gist.github.com/" target="_blank" rel="noopener">gist.github.com</a> → tus gists → <i>plan-estudio.json</i>.</li>
+        </ul>
+      </div>`;}
+
 function renderDays(){
   const order=[1,2,3,4,5,6,0];
   const tpl=S.template||emptyTemplate();
   const wsum=sum(order,w=>(+tpl[w].am||0)+(+tpl[w].pm||0));
   const lastDl=S.tasks.filter(t=>t.deadline&&!isDone(t)).map(t=>t.deadline).sort().pop();
   const specials=Object.keys(S.days).filter(d=>d>=today()).sort();
-  return `<div style="max-width:760px">
-  <div class="panel"><h3>Días especiales</h3>
-    <p class="lead" style="margin:-4px 0 10px">Días que no siguen tu semana tipo (un examen, un viaje, un día libre) o en los que quieres apuntar una nota. También puedes cambiarlos tocando las horas verdes de un día en el Plan.</p>
-    ${specials.length?`<table class="dt"><thead><tr><th>Día</th><th>Mañana</th><th>Tarde</th><th>Nota</th><th></th></tr></thead><tbody>
-    ${specials.map(d=>{const o=S.days[d];return `<tr><td class="dn">${fmtDayLong(d)}</td>
-      <td><input type="number" min="0" step="0.5" data-cap="${d}|am" value="${cap(d,'am')}"></td>
-      <td><input type="number" min="0" step="0.5" data-cap="${d}|pm" value="${cap(d,'pm')}"></td>
-      <td><input class="note" type="text" data-note="${d}" value="${esc(o.note||'')}" placeholder="—"></td>
-      <td><button class="btn sm ghost" data-act="delspecial" data-d="${d}" title="Volver a la semana tipo">✕</button></td></tr>`;}).join('')}
-    </tbody></table>`:'<p class="hint" style="color:var(--muted);font-size:13px;margin:0 0 8px">Ninguno por ahora.</p>'}
-    <div class="row" style="margin-top:8px"><label class="field">Añadir día<input type="date" id="newspecial" min="${today()}"></label><button class="btn sm" data-act="addspecial" style="align-self:flex-end">+ Añadir</button></div>
-  </div>
+  const tplOpen=ui.tplOpen||wsum===0, specOpen=ui.specOpen!==false;
+  const hp=(icon,val,lab,attr)=>`<label class="hpill">${ic(icon)}<span class="hpv"><span><input type="number" min="0" max="16" step="0.5" ${attr} value="${val}"> h</span><small>${lab}</small></span></label>`;
+  const synced=inClaude()?!!remote.ref:ghOn();
+  return `<div class="hor">
+  <section class="hcard">
+    <div class="hrow click" data-act="tpltoggle">
+      <span class="hic">${ic('bars')}</span>
+      <div class="hmain"><h3>Tu semana tipo</h3><p>Lo que sueles poder cada día. Se usa en todo el calendario salvo en los días especiales.</p>
+        <div class="hbar"><i style="width:${Math.min(100,wsum/56*100)}%"></i></div></div>
+      <div class="hside"><span class="hbadge">${fmtH(wsum).replace('h',' h')}/semana</span><span class="hchev">${ic(tplOpen?'up':'down')}</span><small class="hsub"><b>${fmtH(wsum).replace('h','')}</b> / 56 h</small></div>
+    </div>
+    ${tplOpen?`<div class="hbody"><div class="hlist">
+      ${order.map(w=>`<div class="hline"><span class="hdn">${WDN[w].charAt(0).toUpperCase()+WDN[w].slice(1)}</span>
+        ${hp('sun',tpl[w].am||0,'Mañana',`data-tpl="${w}|am"`)}${hp('moon',tpl[w].pm||0,'Tarde',`data-tpl="${w}|pm"`)}
+        <span class="htot">${fmtH((+tpl[w].am||0)+(+tpl[w].pm||0))}</span></div>`).join('')}
+      </div><p class="hnote">0 h = no puedes (sale como franja gris en el plan).</p></div>`:''}
+  </section>
 
-  <div class="panel"><h3>Planificar hasta</h3>
-    <p class="lead" style="margin:-4px 0 10px">Hasta qué día puede repartir tareas ✨ Crear plan (las fechas límite de cada tarea siguen mandando).</p>
-    <div class="row"><label class="field">Fecha<input type="date" id="re" value="${S.range.end}" min="${today()}"></label>
-      <button class="btn sm" data-act="range" style="align-self:flex-end">Guardar</button>
-      ${lastDl&&lastDl!==S.range.end?`<button class="btn sm ghost" data-act="rangedl" data-d="${lastDl}" style="align-self:flex-end">Hasta la última entrega (${fmtDay(lastDl)})</button>`:''}</div>
-  </div>
+  <section class="hcard">
+    <div class="hrow">
+      <span class="hic">${ic('target')}</span>
+      <div class="hmain"><h3>Planificar hasta</h3><p>¿Hasta cuándo quieres que se repartan las tareas?</p></div>
+      <label class="hdate">${ic('cal')}<input type="date" id="re" value="${S.range.end}" min="${today()}" data-act-change="range"><span>${pd(S.range.end).getDate()} ${MON[pd(S.range.end).getMonth()]} ${pd(S.range.end).getFullYear()}</span>${ic('edit','sm')}</label>
+    </div>
+    ${lastDl?`<div class="hinfo">${ic('info')}<span><b>Última entrega o examen:</b> ${fmtNice(lastDl,true)}.</span>${lastDl!==S.range.end?`<button class="hlink" data-act="rangedl" data-d="${lastDl}">Usar esta fecha</button>`:''}</div>`:''}
+  </section>
 
-  <details class="panel tplbox" ${(ui.tplOpen||wsum===0)?'open':''}><summary data-act="tpltoggle"><span>Tu semana tipo</span><small>${fmtH(wsum)} por semana</small></summary>
+  <section class="hcard">
+    <div class="hrow click" data-act="spectoggle">
+      <span class="hic">${ic('calplus')}</span>
+      <div class="hmain"><h3>Días especiales ${specials.length?`<span class="hbadge sm">${specials.length} día${specials.length>1?'s':''}</span>`:''}</h3><p>Días que se salen de tu rutina: un examen, un viaje, un día libre… También al tocar las horas verdes de un día en el Plan.</p></div>
+      <span class="hchev">${ic(specOpen?'up':'down')}</span>
+    </div>
+    ${specOpen?`<div class="hbody">
+      ${specials.length?`<datalist id="notesug"><option value="Examen"><option value="Entrega"><option value="Viaje"><option value="Día libre"><option value="Clases"><option value="Trabajo"></datalist>
+      <div class="hlist">${specials.map(d=>{const o=S.days[d];return `<div class="hline sp"><span class="hdn">${fmtNice(d)}</span>
+        ${hp('sun',cap(d,'am'),'Mañana',`data-cap="${d}|am"`)}${hp('moon',cap(d,'pm'),'Tarde',`data-cap="${d}|pm"`)}
+        <input class="hnoteinp" type="text" list="notesug" data-note="${d}" value="${esc(o.note||'')}" placeholder="Añadir nota…">
+        <button class="hico-btn" data-act="delspecial" data-d="${d}" title="Volver a la semana tipo" aria-label="Quitar">${ic('trash')}</button></div>`;}).join('')}</div>`:''}
+      ${ui.addSpec?`<div class="haddrow"><label class="hdate">${ic('cal')}<input type="date" id="newspecial" min="${today()}"></label><button class="btn primary sm2" data-act="addspecial">Añadir</button><button class="lnk" data-act="addspec">Cancelar</button></div>`:
+      `<button class="hadd" data-act="addspec">${ic('plus')} Añadir día especial</button>`}
+    </div>`:''}
+  </section>
 
-    <p class="lead" style="margin:-4px 0 10px">Lo que sueles poder cada día. Se usa en todo el calendario, salvo en los días especiales de abajo. 0 = no puedes (franja gris).</p>
-    <table class="dt"><thead><tr><th></th><th>Mañana</th><th>Tarde</th><th>Total</th></tr></thead><tbody>
-    ${order.map(w=>`<tr class="${w===0||w===6?'we':''}"><td class="dn">${WDL[w].charAt(0)+WDL[w].slice(1).toLowerCase()}</td>
-      <td><input type="number" min="0" step="0.5" data-tpl="${w}|am" value="${tpl[w].am||0}"></td>
-      <td><input type="number" min="0" step="0.5" data-tpl="${w}|pm" value="${tpl[w].pm||0}"></td>
-      <td class="tot">${fmtH((+tpl[w].am||0)+(+tpl[w].pm||0))}</td></tr>`).join('')}
-    <tr><td class="dn" style="color:var(--muted)">Total semana</td><td></td><td></td><td class="tot">${fmtH(wsum)}</td></tr>
-    </tbody></table></details>
+  <section class="hcard">
+    <div class="hrow">
+      <span class="hic dark">${inClaude()?ic('cloud'):`<img class="ghmark" src="${GHMARK}" alt="GitHub">`}</span>
+      <div class="hmain"><h3>${inClaude()?'Tu cuenta de Claude':'GitHub'}</h3><p>${inClaude()?(synced?'Tu plan se guarda en tu cuenta y se sincroniza entre tus dispositivos.':'Ahora se guarda solo en este dispositivo.'):synced?'Tus planes se sincronizan entre tus dispositivos.':'Conéctalo para tener el mismo plan en todos tus dispositivos.'}</p></div>
+      <span class="hstat ${synced?'ok':''}">${synced?ic('check')+' Conectado':'No conectado'}</span>
+    </div>
+    <div class="hbody tight">
+      ${!inClaude()?(ghOn()?`<button class="hbig" data-act="ghsync">${ic('sync')} Sincronizar ahora</button><p class="hnote" id="ghst">${esc(GH.status||'')}</p>`:
+        `<div class="haddrow"><label class="htok">${ic('key')}<input type="password" id="ghtok" placeholder="Pega aquí tu token de GitHub (ghp_…)" autocomplete="off"></label><button class="btn primary sm2" data-act="ghon">Conectar</button></div>
+         <p class="hnote">El token solo se guarda en este navegador. El gist es secreto (no sale en tu perfil), pero cualquiera con su enlace podría verlo.</p>`):''}
+      ${!inClaude()?`<details class="hguide"><summary>${ic('help')} ${ghOn()?'Cómo añadir otro dispositivo':'Cómo conseguir el token, paso a paso'}</summary>${ghGuide()}</details>`:''}
+      <div class="hopt"><span class="hic2">${ic('db')}</span><div class="hmain"><b>Copia de seguridad</b><p>Importa o exporta tu planificación (.json).</p></div>
+        <div class="more"><button class="hgest" data-act="bkmenu">Gestionar ${ic('right','sm')}</button>
+          ${ui.bkOpen?`<div class="menu rmenu2"><button data-act="bkexp">${ic('fileexp')} Exportar copia</button><label class="mitem">${ic('fileimp')} Importar copia<input type="file" accept=".json,application/json" id="bkimp" hidden></label></div>`:''}</div></div>
+      ${!inClaude()&&ghOn()?`<button class="hopt lnkrow" data-act="ghoff"><span class="hic2">${ic('logout')}</span><span class="hmain"><span class="lt">Desconectar este dispositivo</span></span></button>`:''}
+    </div>
+  </section>
 
-  <div class="panel"><h3>Guardar y sincronizar</h3>
-    ${inClaude()?`<p class="lead" style="margin:-4px 0 10px">${remote.ref?'☁ Aquí se guarda en tu cuenta de Claude.':'💾 Ahora se guarda solo en este dispositivo.'} Para pasar tu plan a la versión descargada, exporta una copia y cárgala allí.</p>`:
-    `<p class="lead" style="margin:-4px 0 10px">Se guarda en este navegador. Para tenerlo igual en tus otros dispositivos, conéctalo a tu GitHub: se guarda en un <i>gist</i> secreto de tu cuenta y cada dispositivo se pone al día con el último cambio.</p>
-    ${ghOn()?`<div class="okbox" id="ghst">${esc(GH.status||'☁ Conectado a GitHub')}</div>
-      <div class="row"><button class="btn sm" data-act="ghsync">🔄 Sincronizar ahora</button><button class="btn sm ghost" data-act="ghoff">Desconectar este dispositivo</button></div>
-      <details class="ghhelp" ${ghOn()?'':'open'}><summary>📖 Guía paso a paso${ghOn()?': añadir otro dispositivo':''}</summary>
-      <div class="ghg">
-        <h4>1 · Crear el token (una vez)</h4>
-        <ol>
-          <li>Inicia sesión en <b>github.com</b> con tu cuenta.</li>
-          <li>Abre <a href="https://github.com/settings/tokens/new?scopes=gist&description=Plan%20de%20estudio" target="_blank" rel="noopener">este enlace</a>. Ya viene preparado con el nombre <i>Plan de estudio</i> y el permiso <b>gist</b> marcado.
-            <small>Si prefieres llegar a mano: foto de perfil → <b>Settings</b> → abajo del todo <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Tokens (classic)</b> → <b>Generate new token (classic)</b>.</small></li>
-          <li>En <b>Expiration</b> elige <b>No expiration</b> (o 1 año). Si caduca, tendrás que crear otro.</li>
-          <li>En la lista de permisos deja marcado <b>solo “gist”</b>. No hace falta nada más.</li>
-          <li>Baja y pulsa <b>Generate token</b>.</li>
-          <li><b>Copia el token</b> (empieza por <code>ghp_</code>). ⚠ GitHub solo lo enseña <b>una vez</b>: si cierras la página sin copiarlo, tendrás que generar otro.</li>
-        </ol>
-        <h4>2 · Conectar este dispositivo</h4>
-        <ol>
-          <li>Pega el token en la casilla <b>Token de GitHub</b> y pulsa <b>Conectar</b>.</li>
-          <li>Verás <b>“☁ Sincronizado con GitHub”</b>. La primera vez se crea un gist secreto llamado <i>plan-estudio.json</i> en tu cuenta.</li>
-        </ol>
-        <h4>3 · Tus otros dispositivos</h4>
-        <ol>
-          <li>Abre la web en el otro dispositivo, ve a <b>Horario → Guardar y sincronizar</b> y pega un token.</li>
-          <li>Puedes usar <b>el mismo token</b> (guárdalo en tu gestor de contraseñas) o <b>crear uno nuevo</b> para cada dispositivo: ambos funcionan, porque la web busca el gist en tu cuenta.</li>
-          <li>Si el otro dispositivo ya tenía tareas que no quieres perder, antes de conectar haz <b>Exportar copia</b> allí.</li>
-        </ol>
-        <h4>Si algo falla</h4>
-        <ul>
-          <li><b>“Token de GitHub no válido”</b>: ha caducado, lo has borrado o no tiene el permiso <i>gist</i>. Crea otro y vuelve a conectar.</li>
-          <li><b>“Sin conexión”</b>: no pasa nada, se guarda en el dispositivo y se sube cuando vuelva internet (o pulsa 🔄 Sincronizar ahora).</li>
-          <li>Para quitar el acceso: en GitHub, <b>Settings → Developer settings → Tokens (classic)</b> → <b>Delete</b>. Tu plan sigue en el gist y en tus dispositivos.</li>
-          <li>Para ver tu gist: <a href="https://gist.github.com/" target="_blank" rel="noopener">gist.github.com</a> → tus gists → <i>plan-estudio.json</i>.</li>
-        </ul>
-      </div></details>`:
-    `<details class="ghhelp" ${ghOn()?'':'open'}><summary>📖 Guía paso a paso${ghOn()?': añadir otro dispositivo':''}</summary>
-      <div class="ghg">
-        <h4>1 · Crear el token (una vez)</h4>
-        <ol>
-          <li>Inicia sesión en <b>github.com</b> con tu cuenta.</li>
-          <li>Abre <a href="https://github.com/settings/tokens/new?scopes=gist&description=Plan%20de%20estudio" target="_blank" rel="noopener">este enlace</a>. Ya viene preparado con el nombre <i>Plan de estudio</i> y el permiso <b>gist</b> marcado.
-            <small>Si prefieres llegar a mano: foto de perfil → <b>Settings</b> → abajo del todo <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Tokens (classic)</b> → <b>Generate new token (classic)</b>.</small></li>
-          <li>En <b>Expiration</b> elige <b>No expiration</b> (o 1 año). Si caduca, tendrás que crear otro.</li>
-          <li>En la lista de permisos deja marcado <b>solo “gist”</b>. No hace falta nada más.</li>
-          <li>Baja y pulsa <b>Generate token</b>.</li>
-          <li><b>Copia el token</b> (empieza por <code>ghp_</code>). ⚠ GitHub solo lo enseña <b>una vez</b>: si cierras la página sin copiarlo, tendrás que generar otro.</li>
-        </ol>
-        <h4>2 · Conectar este dispositivo</h4>
-        <ol>
-          <li>Pega el token en la casilla <b>Token de GitHub</b> y pulsa <b>Conectar</b>.</li>
-          <li>Verás <b>“☁ Sincronizado con GitHub”</b>. La primera vez se crea un gist secreto llamado <i>plan-estudio.json</i> en tu cuenta.</li>
-        </ol>
-        <h4>3 · Tus otros dispositivos</h4>
-        <ol>
-          <li>Abre la web en el otro dispositivo, ve a <b>Horario → Guardar y sincronizar</b> y pega un token.</li>
-          <li>Puedes usar <b>el mismo token</b> (guárdalo en tu gestor de contraseñas) o <b>crear uno nuevo</b> para cada dispositivo: ambos funcionan, porque la web busca el gist en tu cuenta.</li>
-          <li>Si el otro dispositivo ya tenía tareas que no quieres perder, antes de conectar haz <b>Exportar copia</b> allí.</li>
-        </ol>
-        <h4>Si algo falla</h4>
-        <ul>
-          <li><b>“Token de GitHub no válido”</b>: ha caducado, lo has borrado o no tiene el permiso <i>gist</i>. Crea otro y vuelve a conectar.</li>
-          <li><b>“Sin conexión”</b>: no pasa nada, se guarda en el dispositivo y se sube cuando vuelva internet (o pulsa 🔄 Sincronizar ahora).</li>
-          <li>Para quitar el acceso: en GitHub, <b>Settings → Developer settings → Tokens (classic)</b> → <b>Delete</b>. Tu plan sigue en el gist y en tus dispositivos.</li>
-          <li>Para ver tu gist: <a href="https://gist.github.com/" target="_blank" rel="noopener">gist.github.com</a> → tus gists → <i>plan-estudio.json</i>.</li>
-        </ul>
-      </div></details>
-      <div class="row"><label class="field" style="flex:1;min-width:200px">Token de GitHub<input type="password" id="ghtok" placeholder="ghp_…" autocomplete="off"></label><button class="btn sm primary" data-act="ghon" style="align-self:flex-end">Conectar</button></div>
-      <p class="lead" style="margin:8px 0 0;font-size:12px">El token solo se guarda en este navegador. El gist es secreto (no aparece en tu perfil), pero cualquiera con su enlace podría verlo.</p>`}`}
-    <div class="sub-h" style="margin-top:14px">Copia de seguridad</div>
-    <div class="row"><button class="btn sm" data-act="bkexp">⬇ Exportar copia (.json)</button>
-      <label class="btn sm" style="cursor:pointer">⬆ Importar copia<input type="file" accept=".json,application/json" id="bkimp" hidden></label></div>
-  </div>
-  <div class="row" style="justify-content:flex-end"><button class="btn sm danger" data-act="reset">🗑 Empezar un plan nuevo</button></div></div>`;
+  <button class="hreset" data-act="reset">${ic('sync')} Empezar un plan nuevo</button>
+  </div>`;
 }
 
 /* ---------- modales ---------- */
@@ -1526,6 +1677,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[da
 document.addEventListener('click',e=>{
   const sw=e.target.closest&&e.target.closest('[data-pick]');if(sw){e.preventDefault();setPick(sw.dataset.pick,sw);return;}
   const a=e.target.closest('[data-act]');
+  if(ui.bkOpen&&!e.target.closest('.menu')&&!(a&&a.dataset.act==='bkmenu')){ui.bkOpen=false;if(!a){render();return;}}
   if((ui.moreOpen||ui.rangeOpen)&&!e.target.closest('.menu')&&!(a&&(a.dataset.act==='moremenu'||a.dataset.act==='rangemenu'))){
     const keep=a&&['vn','vfrom'].includes(a.dataset.act);if(!keep){ui.moreOpen=false;ui.rangeOpen=false;if(!a){render();return;}}}
   if(a){
@@ -1541,7 +1693,15 @@ document.addEventListener('click',e=>{
 function handle(act,a,id){
   const b=id?B(id):null;
   switch(act){
-    case 'tab':ui.tab=a.dataset.tab;ui.moving=null;ui.modal=null;render();window.scrollTo(0,0);break;
+    case 'tab':{const to=a.dataset.tab;if(to===ui.tab){window.scrollTo({top:0,behavior:'smooth'});break;}
+      const dir=TABS.indexOf(to)>TABS.indexOf(ui.tab)?'r':'l';
+      const nav=document.getElementById('tabs');const app=document.getElementById('app');
+      if(nav){nav.style.setProperty('--i',TABS.indexOf(to));nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===to));}
+      if(app){app.classList.remove('in-l','in-r');app.classList.add('out-'+dir);}
+      ui.moreOpen=false;ui.rangeOpen=false;
+      setTimeout(()=>{ui.tab=to;ui.moving=null;ui.modal=null;window.scrollTo(0,0);render();
+        const ap=document.getElementById('app');ap.classList.remove('out-l','out-r');void ap.offsetWidth;ap.classList.add('in-'+dir);},170);
+      break;}
     case 'close':closeModal();break;
     case 'undo':undo();break;
     case 'reset':openModal({type:'reset'});break;
@@ -1582,7 +1742,11 @@ function handle(act,a,id){
     case 'rangemenu':ui.rangeOpen=!ui.rangeOpen;ui.moreOpen=false;render();break;
     case 'showalerts':ui.moreOpen=false;openModal({type:'alerts'});render();break;
     case 'tour':ui.moreOpen=false;render();openTour();break;
-    case 'pmode':ui.pmode=a.dataset.v;S.viewMode=ui.pmode;saveLocal();render();break;
+    case 'pmode':{let v=a.dataset.v;if(v===ui.pmode)v=v==='mes'?'dias':'mes';   // tocar el activo también cambia, como un interruptor
+      const sw=a.closest('.pswitch');ui.pmode=v;S.viewMode=v;saveLocal();
+      if(sw){sw.classList.toggle('mes',v==='mes');sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+        const wc=document.querySelector('.weekcol .days, .weekcol .bigmonth');if(wc)wc.classList.add(v==='mes'?'fx-outl':'fx-outr');
+        setTimeout(()=>{render();const n=document.querySelector('.weekcol .days, .weekcol .bigmonth');if(n)n.classList.add(v==='mes'?'fx-inr':'fx-inl');},190);}else render();break;}
     case 'mday':{const d=a.dataset.d;ui.pmode='dias';S.viewMode='dias';ui.vstart=d;ui.month=d.slice(0,7);ui.focusDay=d;render();window.scrollTo(0,0);break;}
     case 'pickday':{const d=a.dataset.d;if(isMobile())ui.calFull=false;const vd=viewDates();if(!vd.includes(d))ui.vstart=d;ui.month=d.slice(0,7);ui.focusDay=d;render();break;}
     case 'vn':S.viewN=+a.dataset.n;save();render();break;
@@ -1593,12 +1757,15 @@ function handle(act,a,id){
     case 'dayeditok':{const d=ui.modal.d;const g=i=>Math.max(0,r05(+document.getElementById(i).value||0));const am=g('de-am'),pm=g('de-pm'),note=document.getElementById('de-note').value.trim();
       commit(()=>{const t=tplOf(d);const o={};if(am!==t.am||pm!==t.pm){o.am=am;o.pm=pm;}if(note)o.note=note;if(Object.keys(o).length)S.days[d]=o;else delete S.days[d];},'Día guardado');break;}
     case 'daytpl':{const d=ui.modal.d;commit(()=>{const note=S.days[d]&&S.days[d].note;if(note)S.days[d]={note};else delete S.days[d];},'Vuelve a tu semana tipo');break;}
-    case 'bkexp':exportBackup();break;
+    case 'bkexp':ui.bkOpen=false;render();exportBackup();break;
     case 'ghon':{const t=(document.getElementById('ghtok').value||'').trim();if(!t){toast('Pega tu token');break;}lsSet(GH.tok,t);lsSet(GH.id,null);GH.status='Conectando…';render();ghPull().then(()=>render());break;}
     case 'ghoff':lsSet(GH.tok,null);lsSet(GH.id,null);GH.status='';setSync('Guardado en este dispositivo');render();toast('Desconectado (tus datos siguen aquí y en GitHub)');break;
     case 'ghsync':ghPull().then(()=>{ghPushSoon();});break;
     case 'alerts':ui.alertsOpen=!ui.alertsOpen;render();break;
     case 'calfull':ui.calFull=!(ui.calFull??!isMobile());render();break;
+    case 'spectoggle':ui.specOpen=!(ui.specOpen!==false);render();break;
+    case 'addspec':ui.addSpec=!ui.addSpec;render();if(ui.addSpec)setTimeout(()=>{const i=document.getElementById('newspecial');if(i){try{i.showPicker&&i.showPicker();}catch(e){}i.focus();}},50);break;
+    case 'bkmenu':ui.bkOpen=!ui.bkOpen;render();break;
     case 'tpltoggle':ui.tplOpen=!ui.tplOpen;render();break;
     case 'nexttoggle':ui.nextOpen=!ui.nextOpen;render();break;
     case 'nxnow':{const d=today(),s=curSlot();const t=T(B(id).taskId);commit(()=>moveTo(id,d,s,true),`${t.name} → hoy ${SL[s]}`);break;}
@@ -1609,7 +1776,7 @@ function handle(act,a,id){
     case 'newtask':openModal({type:'task'});break;
     case 'edittask':openModal({type:'task',id});break;
     case 'deltask':commit(()=>{S.tasks=S.tasks.filter(t=>t.id!==id);S.blocks=S.blocks.filter(x=>x.taskId!==id);},'Tarea borrada');break;
-    case 'addspecial':{const d=document.getElementById('newspecial').value;if(!d){toast('Elige un día');break;}commit(()=>{S.days[d]={...(S.days[d]||{}),am:cap(d,'am'),pm:cap(d,'pm')};},'Día añadido: cambia sus horas');break;}
+    case 'addspecial':{const d=document.getElementById('newspecial').value;if(!d){toast('Elige un día');break;}ui.addSpec=false;ui.specOpen=true;commit(()=>{S.days[d]={...(S.days[d]||{}),am:cap(d,'am'),pm:cap(d,'pm')};},'Día añadido: cambia sus horas');break;}
     case 'delspecial':{const d=a.dataset.d;commit(()=>{delete S.days[d];},'Vuelve a tu semana tipo');break;}
     case 'rangedl':commit(()=>{S.range.end=a.dataset.d;},'Guardado');break;
     case 'range_old':{const s=document.getElementById('rs').value,en=document.getElementById('re').value;if(!s||!en||en<s){toast('Revisa las fechas');break;}commit(()=>{S.range={start:s,end:en};},'Rango actualizado');break;}
@@ -1639,6 +1806,7 @@ document.addEventListener('submit',e=>{
   },m.id?'Tarea guardada':'Tarea añadida · pulsa ✨ Crear plan');
 });
 document.addEventListener('change',e=>{
+  if(e.target.id==='re'&&e.target.value){const v=e.target.value;commit(()=>{S.range.end=v;},'Guardado');return;}
   if(e.target.id==='bkimp'&&e.target.files&&e.target.files[0]){importBackup(e.target.files[0]);e.target.value='';return;}
   const c=e.target.dataset&&e.target.dataset.cap;const n=e.target.dataset&&e.target.dataset.note;
   if(c){const [d,s]=c.split('|');commit(()=>setCap(d,s,e.target.value),null);}
