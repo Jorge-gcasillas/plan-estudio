@@ -167,10 +167,12 @@ button.dhrs:hover{background:#eef6e8}
 .mcell{background:#fff;border:1.5px solid #b9c1d3;border-radius:8px;min-height:96px;padding:3px 4px 4px;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .mcell.out{opacity:.45}
 .mcell.tod{border:2.5px solid var(--green)}
+.mcell.eve{background:#fff6e0;border-color:#e8c47a}
 .mcell.exam{background:#fde3e6;border-color:#e58a98}
 .mcell.past::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1px),rgba(31,42,74,.55) 50%,transparent calc(50% + 1px))}
 .mnum{border:0;background:transparent;font-weight:800;font-size:14px;padding:0 3px;align-self:flex-start;border-radius:5px;cursor:pointer;color:var(--navy)}
 .mnum:hover{background:var(--soft)}
+.mnote.ent{color:#8a5a00}
 .mnote{font-family:Caveat,cursive;font-weight:700;font-size:16px;line-height:1;color:var(--red);margin:1px 2px 2px;word-break:break-word}
 .mh{flex:1;display:flex;flex-wrap:wrap;gap:2px 4px;align-content:center;min-height:22px;border-radius:5px;padding:1px 2px}
 .mh.off{background:repeating-linear-gradient(-45deg,transparent 0 5px,#e4e4e4 5px 7px)}
@@ -180,7 +182,9 @@ button.dhrs:hover{background:#eef6e8}
 .mchip.dn{opacity:.45;text-decoration:line-through}
 .mfree{font-size:10px;color:#9cb58f;align-self:center;opacity:.8}
 .tally{order:3;background:#fff;border:2px solid var(--navy);border-radius:var(--r);padding:10px 12px}
-.tally h3{margin:0 0 6px;font-size:15px}
+.tally h3{margin:0 0 4px;font-size:15px}
+.tleg{font-size:11.5px;color:var(--muted);margin:0 0 4px;line-height:1.35}
+.tleg .tpips{display:inline-flex;vertical-align:-2px}
 .trow{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;padding:6px 0;border-top:1px solid #eceff4}
 .trow b{font-family:Caveat,cursive;font-size:21px;line-height:1}
 .trow small{grid-column:1/-1;font-size:11.5px;color:var(--muted)}
@@ -572,6 +576,28 @@ function planPass(easyFirst){
   const winOf=t=>slots.filter(s=>!t.deadline||s.date<t.deadline);
   const span=t=>{const w=winOf(t);if(!w.length)return null;const a=w[0].di,z=w[w.length-1].di;let e=z;
     if(t.deadline)e=Math.max(a,z-1);else if(t.prio==='alta')e=a+Math.round((z-a)*0.8);return [a,e];};
+  let placed=0,toTray=0;
+  const isX=t=>t.prio==='extra'?1:0;   // las Extra siempre al final
+  const order=todo.slice().sort((x,y)=>(isX(x)-isX(y))||(easyFirst?(((y.easy?1:0)-(x.easy?1:0))||urgCmp(x,y)):(urgCmp(x,y)||((x.easy?1:0)-(y.easy?1:0))||(y.hours-x.hours))));
+  const place=(s,t,h)=>{
+    const ex=S.blocks.find(b=>b.zone==='day'&&b.date===s.date&&b.slot===s.slot&&b.taskId===t.id&&b.status!=='done');
+    if(ex)ex.h=r05(ex.h+h);else S.blocks.push({id:uid(),taskId:t.id,h,zone:'day',date:s.date,slot:s.slot,status:'plan',pinned:false});
+    s.rem=r05(s.rem-h);placed+=h;
+  };
+  // EXÁMENES: el día anterior (y el anterior a ese si hace falta) se dedican solo a esa asignatura
+  const excl={};
+  todo.filter(t=>t.exam&&t.deadline&&t.prio!=='extra').sort((a,b)=>a.deadline<b.deadline?-1:1).forEach(t=>{
+    let rem=r05(sum(pieces[t.id],x=>x));
+    for(const k of [1,2]){
+      if(rem<=0)break;
+      const d=addD(t.deadline,-k);
+      if(excl[d]&&excl[d]!==t.subject)continue;            // ya es la víspera de otro examen
+      const ds=slots.filter(s=>s.date===d&&s.rem>0);if(!ds.length)continue;
+      excl[d]=t.subject;
+      for(const s of ds){if(rem<=0)break;const hh=Math.min(s.rem,rem);place(s,t,hh);rem=r05(rem-hh);}
+    }
+    pieces[t.id]=rem>0?chunk(rem,t.maxBlock||3):[];
+  });
   // objetivos: repartir los bloques en el tiempo (las tareas con la misma fecha límite se reparten juntas)
   const targets={};
   const groups={};todo.forEach(t=>{const k=(t.prio==='extra'?'x':'')+(t.deadline||('_'+t.id));(groups[k]=groups[k]||[]).push(t);});
@@ -581,14 +607,6 @@ function planPass(easyFirst){
     const P=sum(g,t=>pieces[t.id].length);let i=0;
     for(const t of g)targets[t.id]=pieces[t.id].map(()=>{const v=P===1?a:a+(i/(P-1))*(e-a);i++;return v;});
   }
-  const isX=t=>t.prio==='extra'?1:0;   // las Extra siempre al final
-  const order=todo.slice().sort((x,y)=>(isX(x)-isX(y))||(easyFirst?(((y.easy?1:0)-(x.easy?1:0))||urgCmp(x,y)):(urgCmp(x,y)||((x.easy?1:0)-(y.easy?1:0))||(y.hours-x.hours))));
-  let placed=0,toTray=0;
-  const place=(s,t,h)=>{
-    const ex=S.blocks.find(b=>b.zone==='day'&&b.date===s.date&&b.slot===s.slot&&b.taskId===t.id&&b.status!=='done');
-    if(ex)ex.h=r05(ex.h+h);else S.blocks.push({id:uid(),taskId:t.id,h,zone:'day',date:s.date,slot:s.slot,status:'plan',pinned:false});
-    s.rem=r05(s.rem-h);placed+=h;
-  };
   const cost=(s,q,t)=>{
     const db=S.blocks.filter(b=>b.zone==='day'&&b.date===s.date&&b.status!=='done');
     let c=Math.abs(s.di-q.target);
@@ -600,7 +618,7 @@ function planPass(easyFirst){
   };
   for(const t of order){
     const ps=pieces[t.id];
-    const win=winOf(t);
+    const win=winOf(t).filter(s=>!excl[s.date]||excl[s.date]===t.subject);
     const extra=t.prio==='extra';   // Extra: solo ocupan el hueco que sobra; si no caben, a la recámara
     const spill=h=>{if(extra)S.blocks.push({id:uid(),taskId:t.id,h,zone:'reserve',date:null,slot:null,status:'plan',pinned:false});else{S.blocks.push({id:uid(),taskId:t.id,h,zone:'tray',status:'plan',overflow:true});toTray+=h;}};
     if(!win.length){ps.forEach(spill);continue;}
@@ -768,7 +786,7 @@ function dayCard(d){
   const tot=cap(d,'am')+cap(d,'pm'),u=used(d,'am')+used(d,'pm');
   const dls=S.tasks.filter(t=>t.deadline===d);
   const notes=[];if(c.note)notes.push(esc(c.note));
-  const subs=[...new Set(dls.map(t=>t.subject))];subs.forEach(su=>notes.push('ENTREGA · '+esc(su)));
+  const subs=[...new Set(dls.filter(t=>!isDone(t)).map(t=>(t.exam?'EXAMEN · ':'ENTREGA · ')+t.subject))];subs.forEach(su=>notes.push(esc(su)));
   let starter=null;
   if(d>=today()){const ord=[...sortBlocks(dayBlocks(d,'am')),...sortBlocks(dayBlocks(d,'pm'))].filter(b=>b.status!=='done');if(ord.length&&T(ord[0].taskId)?.easy)starter=ord[0].id;}
   const past=d<today();
@@ -812,7 +830,7 @@ function monthHtml(){
 }
 function viewStats(ds7){const k=sum(ds7,d=>cap(d,'am')+cap(d,'pm'));const u=sum(S.blocks.filter(b=>b.zone==='day'&&ds7.includes(b.date)),b=>b.h);const dn=sum(S.blocks.filter(b=>b.zone==='day'&&b.status==='done'&&ds7.includes(b.date)),b=>b.h);return {k,u,dn};}
 function weekStats(w){const ds7=weekDates(w);const k=sum(ds7,d=>cap(d,'am')+cap(d,'pm'));const u=sum(S.blocks.filter(b=>b.zone==='day'&&ds7.includes(b.date)),b=>b.h);const dn=sum(S.blocks.filter(b=>b.zone==='day'&&b.status==='done'&&ds7.includes(b.date)),b=>b.h);return {k,u,dn};}
-function isExamDay(d){return S.tasks.some(t=>t.deadline===d&&!isDone(t))||/exam/i.test((S.days[d]&&S.days[d].note)||'');}
+function isExamDay(d){return S.tasks.some(t=>t.exam&&t.deadline===d&&!isDone(t))||/exam/i.test((S.days[d]&&S.days[d].note)||'');}
 function chipsFor(d,s){
   const bl=dayBlocks(d,s);const by={};
   bl.forEach(b=>{const t=T(b.taskId);if(!t)return;const k=t.subject;(by[k]=by[k]||{t,h:0,done:true,ids:[],names:[]});by[k].h+=b.h;by[k].done=by[k].done&&b.status==='done';by[k].ids.push(b.id);by[k].names.push(t.name+' '+fmtH(b.h));});
@@ -829,10 +847,11 @@ function bigMonthHtml(){
     return `<div class="mh ${u>k+EPS?'over':''}" data-drop="${x}|${s}">${chipsFor(x,s)}${f>0&&!isPast(x,s)?`<span class="mfree">+${fmtH(f)}</span>`:''}</div>`;};
   const cell=x=>{const out=x.slice(0,7)!==ui.month,past=x<today(),ex=isExamDay(x);
     const notes=[];const nt=S.days[x]&&S.days[x].note;if(nt)notes.push(esc(nt));
-    [...new Set(S.tasks.filter(t=>t.deadline===x&&!isDone(t)).map(t=>t.subject))].filter(su=>!(nt||'').toLowerCase().includes(su.toLowerCase())).forEach(su=>notes.push(esc(su)));
-    return `<div class="mcell ${out?'out':''} ${past?'past':''} ${ex?'exam':''} ${x===today()?'tod':''}">
+    [...new Set(S.tasks.filter(t=>t.deadline===x&&!isDone(t)).map(t=>(t.exam?'':'📄 ')+t.subject))].filter(su=>!(nt||'').toLowerCase().includes(su.replace('📄 ','').toLowerCase())).forEach(su=>notes.push(esc(su)));
+    const eve=S.tasks.find(t=>t.exam&&!isDone(t)&&t.deadline&&(t.deadline===addD(x,1)));
+    return `<div class="mcell ${out?'out':''} ${eve&&!ex?'eve':''} ${past?'past':''} ${ex?'exam':''} ${x===today()?'tod':''}">
       <button class="mnum" data-act="mday" data-d="${x}" title="Ver este día en detalle">${pd(x).getDate()}</button>
-      ${notes.length?`<div class="mnote">${ex?'⚠ ':''}${notes.join(' · ')}</div>`:''}
+      ${notes.length?`<div class="mnote ${ex?'':'ent'}">${ex?'⚠ ':''}${notes.join(' · ')}</div>`:''}
       ${half(x,'am')}<div class="mdash"></div>${half(x,'pm')}
     </div>`;};
   return `<div class="bigmonth">
@@ -847,17 +866,17 @@ function tallyHtml(){
   if(!ui.month)ui.month=viewStart().slice(0,7);
   const subs={};
   S.tasks.filter(t=>t.prio!=='extra').forEach(t=>{const k=t.subject;const g=subs[k]=subs[k]||{subject:k,need:0,plan:0,done:0,ses:0,exam:null};
-    g.need+=remH(t);if(!isDone(t)&&t.deadline&&(!g.exam||t.deadline<g.exam))g.exam=t.deadline;});
+    g.need+=remH(t);if(!isDone(t)&&t.deadline&&(!g.exam||t.deadline<g.exam)){g.exam=t.deadline;g.isExam=!!t.exam;}});
   S.blocks.forEach(b=>{const t=T(b.taskId);if(!t||t.prio==='extra'||b.zone!=='day')return;const g=subs[t.subject];if(!g)return;
     if(b.status==='done'){g.done+=b.h;}else if(!isPast(b.date,b.slot)){g.plan+=b.h;g.ses++;}});
   const list=Object.values(subs).filter(g=>g.need>0||g.done>0).sort((a,b)=>(a.exam||'9')<(b.exam||'9')?-1:1);
   if(!list.length)return '';
-  return `<div class="tally"><h3>Recuento por asignatura</h3>
+  return `<div class="tally"><h3>Recuento por asignatura</h3><p class="tleg">A la derecha: si con lo planificado llegas (✓) o cuántas horas te faltan.</p>
     ${list.map(g=>{const diff=r05(g.plan-g.need);const c=color(g.subject)[1];
       return `<div class="trow"><b style="color:${c}">${esc(g.subject)}</b>
-        <span class="tpips">${'<i></i>'.repeat(Math.min(g.ses,12))}${g.ses>12?'+':''}</span>
+        <span></span>
         <span class="tst ${diff<0?'bad':'ok'}">${diff<0?'faltan '+fmtH(-diff):'✓'}</span>
-        <small>${g.ses} ${g.ses===1?'sesión':'sesiones'} · ${fmtH(g.plan)} de ${fmtH(g.need)}${g.exam?` · <span class="tex">examen ${fmtDay(g.exam)}</span>`:''}</small></div>`;}).join('')}
+        <small>${g.ses} ${g.ses===1?'sesión':'sesiones'} · ${fmtH(g.plan)} de ${fmtH(g.need)}${g.exam?` · <span class="tex">${g.isExam?'examen':'entrega'} ${fmtDay(g.exam)}</span>`:''}</small></div>`;}).join('')}
   </div>`;
 }
 function renderPlan(){
@@ -932,7 +951,7 @@ function emptyHtml(){
 function taskCard(t){const [bg,bd]=color(t.subject);const dn=doneH(t),bl=blockedH(t)-dn;const done=isDone(t);
   return `<div class="tcard ${done?'tdone':''}" data-act="edittask" data-id="${t.id}" style="--bd:${bd}">
     <h4>${done?'✅ ':t.easy?'★ ':''}${esc(t.name)}<span class="h">${fmtH(t.hours)}</span></h4>
-    <div class="chips"><span class="chip" style="background:${bg}">${esc(t.subject)}</span>${done?'':`<span class="chip ${t.prio}">${PRIO[t.prio].l}</span>`}${!done&&t.easy?'<span class="chip easy">★ me cuesta poco</span>':''}${!done&&t.deadline?`<span class="chip dl">vence ${fmtDayLong(t.deadline)}</span>`:''}</div>
+    <div class="chips"><span class="chip" style="background:${bg}">${esc(t.subject)}</span>${done?'':`<span class="chip ${t.prio}">${PRIO[t.prio].l}</span>`}${!done&&t.easy?'<span class="chip easy">★ me cuesta poco</span>':''}${!done&&t.deadline?`<span class="chip dl">${t.exam?'📝 examen':'vence'} ${fmtDayLong(t.deadline)}</span>`:''}</div>
     ${done?`<div class="meta">${fmtH(dn)} dedicadas${t.doneAt?' · completada el '+fmtDayLong(t.doneAt):''}</div>`:
     `<div class="bar"><i style="width:${Math.min(100,dn/t.hours*100)}%;background:${bd}"></i><i style="width:${Math.min(100,bl/t.hours*100)}%;background:${bg}"></i></div>
     <div class="meta">${fmtH(dn)} hecho · ${fmtH(Math.max(0,bl))} planificado · bloques de máx. ${fmtH(t.maxBlock||3)}</div>`}
@@ -1152,6 +1171,7 @@ function renderModal(){
       <label class="field">Fecha límite (opcional)<input name="deadline" type="date" value="${t.deadline||''}"></label>
       <label class="field">Bloque máximo (h)<input name="maxBlock" type="number" min="0.5" step="0.5" value="${t.maxBlock||3}"></label>
       <label class="toggle full"><input type="checkbox" name="easy" ${t.easy?'checked':''}> ★ Me cuesta poco ponerme / me gusta</label>
+      <label class="toggle full"><input type="checkbox" name="exam" ${t.exam?'checked':''}> 📝 Es un examen <span style="font-weight:500;color:var(--muted);font-size:12.5px">(la fecha límite es el día del examen; la víspera se dedica entera a él)</span></label>
       <div class="row full"><button class="btn primary" type="submit">Guardar</button>${m.id?(isDone(t)?`<button class="btn green" type="button" data-act="reopen" data-id="${m.id}">↩ Reabrir</button>`:`<button class="btn green" type="button" data-act="complete" data-id="${m.id}">📚 Terminada</button>`)+`<button class="btn danger" type="button" data-act="deltask" data-id="${m.id}">Borrar</button>`:''}<button class="btn ghost" type="button" data-act="close">Cancelar</button></div>
     </form>`;
   }
@@ -1172,7 +1192,7 @@ async function buildExportCanvas(mode){
   const days=mode==='week'?viewDates():dateList();
   const W=1600,M=36,COLS=4,cw=(W-2*M)/COLS,BH=46,GAP=6,HDR=64;
   const slotH=(d,s)=>{const n=dayBlocks(d,s).length;if(cap(d,s)===0&&!n)return 40;return 24+Math.max(1,n)*(BH+GAP)+(r05(cap(d,s)-used(d,s))>0&&!n?0:0)+6;};
-  const notesOf=d=>{const c=dayCfg(d),o=[];if(c.note)o.push(c.note);[...new Set(S.tasks.filter(t=>t.deadline===d).map(t=>t.subject))].forEach(s=>o.push('ENTREGA · '+s));return o;};
+  const notesOf=d=>{const c=dayCfg(d),o=[];if(c.note)o.push(c.note);[...new Set(S.tasks.filter(t=>t.deadline===d&&!isDone(t)).map(t=>(t.exam?'EXAMEN · ':'ENTREGA · ')+t.subject))].forEach(s=>o.push(s));return o;};
   const cellH=d=>HDR+notesOf(d).length*30+slotH(d,'am')+16+slotH(d,'pm')+10;
   // resumen
   const tasks=S.tasks.slice().sort(urgCmp);
@@ -1287,7 +1307,7 @@ async function buildMonthCanvas(){
   const W=1600,M=40,cw=(W-2*M)/7,CH=150,TOP=200;
   // recuento (mismo cálculo que en pantalla)
   const subs={};
-  S.tasks.filter(t=>t.prio!=='extra').forEach(t=>{const g=subs[t.subject]=subs[t.subject]||{s:t.subject,need:0,plan:0,ses:0,exam:null};g.need+=remH(t);if(!isDone(t)&&t.deadline&&(!g.exam||t.deadline<g.exam))g.exam=t.deadline;});
+  S.tasks.filter(t=>t.prio!=='extra').forEach(t=>{const g=subs[t.subject]=subs[t.subject]||{s:t.subject,need:0,plan:0,ses:0,exam:null};g.need+=remH(t);if(!isDone(t)&&t.deadline&&(!g.exam||t.deadline<g.exam)){g.exam=t.deadline;g.isExam=!!t.exam;}});
   S.blocks.forEach(b=>{const t=T(b.taskId);if(!t||t.prio==='extra'||b.zone!=='day'||b.status==='done'||isPast(b.date,b.slot))return;const g=subs[t.subject];if(g){g.plan+=b.h;g.ses++;}});
   const tl=Object.values(subs).filter(g=>g.need>0).sort((a,b)=>(a.exam||'9')<(b.exam||'9')?-1:1);
   const TROWS=Math.ceil(tl.length/3);
@@ -1333,10 +1353,10 @@ async function buildMonthCanvas(){
     tl.forEach((g,i)=>{const col=i%3,row=Math.floor(i/3),x=M+col*colW,yy=ty+row*40+28;const diff=r05(g.plan-g.need);
       c.fillStyle=color(g.s)[1];c.font=`700 27px ${HF}`;c.fillText(g.s,x,yy);const w=c.measureText(g.s).width;
       // palitos
-      c.strokeStyle='#5b4636';c.lineWidth=2.2;let px=x+w+12;for(let k=0;k<Math.min(g.ses,15);k++){if(k%5===4){c.beginPath();c.moveTo(px-34,yy-4);c.lineTo(px+2,yy-16);c.stroke();px+=10;continue;}c.beginPath();c.moveTo(px,yy-20);c.lineTo(px,yy);c.stroke();px+=8;}
+      let px=x+w+4;
       c.font=`700 21px ${HF}`;c.fillStyle=diff<0?RED:'#2c7a12';
       const lab=diff<0?`← faltan ${fmtH(-diff)}`:'✓';c.fillText(lab,px+10,yy);const lw=c.measureText(lab).width;
-      if(g.exam){c.fillStyle='#7a6a5d';c.font=`500 13px ${F}`;c.fillText('examen '+fmtDay(g.exam),px+22+lw,yy-2);}
+      if(g.exam){c.fillStyle='#7a6a5d';c.font=`500 13px ${F}`;c.fillText((g.isExam?'examen ':'entrega ')+fmtDay(g.exam),px+22+lw,yy-2);}
     });}
   return cv;
 }
@@ -1474,7 +1494,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id!=='tf')return;e.preventDefault();
   const f=new FormData(e.target);const m=ui.modal;
   const colRaw=f.get('color')||'';
-  const v={name:(f.get('name')||'').trim(),subject:(f.get('subject')||'').trim()||'Otra',hours:Math.max(0.5,r05(+f.get('hours')||1)),prio:f.get('prio'),deadline:f.get('deadline')||'',maxBlock:Math.max(0.5,r05(+f.get('maxBlock')||3)),easy:!!f.get('easy')};
+  const v={name:(f.get('name')||'').trim(),subject:(f.get('subject')||'').trim()||'Otra',hours:Math.max(0.5,r05(+f.get('hours')||1)),prio:f.get('prio'),deadline:f.get('deadline')||'',maxBlock:Math.max(0.5,r05(+f.get('maxBlock')||3)),easy:!!f.get('easy'),exam:!!f.get('exam')};
   if(!v.name)return;
   commit(()=>{
     if(colRaw!==''){S.colors[subjKey(v.subject)]=/^\d+$/.test(colRaw)?+colRaw:colRaw;}
