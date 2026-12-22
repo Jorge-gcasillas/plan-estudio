@@ -44,6 +44,18 @@ input,select{font:inherit;color:var(--navy)}
 .sync::before{content:"";}
 .planbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .planbar .pmode{margin:0}
+.cushion{margin-left:auto;display:inline-flex;align-items:baseline;gap:7px;border:0;background:transparent;padding:0 6px;font-family:Caveat,cursive;font-weight:700;color:var(--green);white-space:nowrap;cursor:pointer}
+.cushion .cl{font-size:24px}
+.cushion b{font-size:30px;line-height:1}
+.cushion small{font-size:18px;opacity:.7}
+.cushion.bad{color:var(--red)}
+.cushion:hover{transform:rotate(-1.5deg)}
+.cushion+.rnav{margin-left:0}
+.tcush span{display:inline-flex;align-items:baseline;gap:7px;font-size:14px;color:var(--muted)}
+.stats.tcush b{font-family:Caveat,cursive;font-weight:700;font-size:27px !important;line-height:1;color:var(--green)}
+.stats.tcush b.bad{color:var(--red)}
+@media (max-width:560px){.toolbar .stats.tcush{width:auto;margin-left:auto}}
+@media (max-width:300px){.tcush{display:none}}
 .rnav{margin-left:auto;display:flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #d3d9e6;border-radius:999px;padding:3px;position:relative}
 .calnav.sm{width:30px;height:30px;border:0;border-radius:999px;font-size:17px}
 .rlab{border:0;background:transparent;font-weight:700;font-size:14.5px;padding:4px 8px;border-radius:8px;text-transform:capitalize;white-space:nowrap}
@@ -168,6 +180,7 @@ button.dhrs:hover{background:#eef6e8}
   .hacts{order:3}.hright{order:4}.hright .sync{display:none}
   .rmenu{min-width:260px}
   .planbar{gap:8px}
+  .cushion small{display:none}.cushion .cl{font-size:21px}.cushion b{font-size:25px}
   .toolbar{gap:6px;flex-wrap:wrap}.toolbar .btn{padding:7px 10px;font-size:13.5px;white-space:nowrap}
   .stats{gap:10px;font-size:12px;width:100%;flex-wrap:nowrap}.stats b{font-size:13.5px}
   .al{padding:7px 10px;font-size:13px}
@@ -1165,7 +1178,8 @@ function renderTasks(){
   const pend=S.tasks.filter(t=>!isDone(t)).sort(urgCmp);
   const comp=S.tasks.filter(isDone).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
   return `<div class="toolbar"><button class="btn primary" data-act="newtask">+ Nueva tarea</button>
-    <div class="stats"><span>Pendiente <b>${fmtH(sum(pend.filter(t=>t.prio!=='extra'),remH))}</b></span><span>Hecho <b>${fmtH(sum(S.tasks,doneH))}</b></span></div></div>
+    ${(()=>{const capF=sum(dateList(),d=>(isPast(d,'am')?0:cap(d,'am'))+(isPast(d,'pm')?0:cap(d,'pm')));const need=sum(S.tasks.filter(t=>t.prio!=='extra'),remH);const diff=r05(capF-need);
+      return `<div class="stats tcush" title="Pendiente ${fmtH(need)} · disponible ${fmtH(capF)} hasta el ${fmtDay(S.range.end)}"><span>${diff<0?'Faltan':'Colchón'} <b class="${diff<0?'bad':''}">${fmtH(Math.abs(diff))}</b></span></div>`;})()}</div>
   ${pend.length?`<div class="tlist">${pend.map(taskCard).join('')}</div>`:`<div class="empty"><p>${comp.length?'¡No te queda nada pendiente! 🎉':'Aún no hay tareas.'}</p><button class="btn primary" data-act="newtask">+ Nueva tarea</button></div>`}
   ${comp.length?`<section class="shelfwrap">
     <div class="shelfhd"><span class="shelft">Estantería</span><span class="shelfm">${comp.length} terminada${comp.length>1?'s':''} · ${fmtH(sum(comp,t=>t.hours))} de trabajo</span></div>
