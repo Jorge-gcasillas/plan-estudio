@@ -300,7 +300,11 @@ button.dhrs:hover{background:#eef6e8}
 .slot.over .slab{color:var(--red)}
 .slot.off{background:repeating-linear-gradient(-45deg,#f1f1f1 0 8px,#e6e6e6 8px 16px);border-color:#cfcfcf;color:#9a9a9a;font-style:italic;font-size:13px;justify-content:center;align-items:center;min-height:38px}
 .dash{border-top:2px dashed var(--navy);margin:3px 8px;opacity:.55}
-.free{border:1.5px dashed #9bb98a;border-radius:8px;color:#4c7a2c;font-size:12.5px;padding:5px 8px;text-align:center}
+.free{display:block;width:100%;border:1.5px dashed #9bb98a;border-radius:8px;color:#4c7a2c;font-size:12.5px;padding:5px 8px;text-align:center;background:transparent;cursor:pointer}
+.free b{font-weight:700}
+.free:hover{background:#eef8e6;border-style:solid}
+.mfree{border:0;background:transparent;padding:0 2px;cursor:pointer;border-radius:4px}
+.mfree:hover{background:#eef8e6;color:#3b7a1c}
 .dfoot{margin-top:auto;padding:6px 10px 8px}
 
 /* ---------- blocks ---------- */
@@ -528,6 +532,20 @@ table.dt{width:100%;border-collapse:collapse}
   .bpill{display:none}
 }
 
+.hedit{background:#f5f7fb;border:1.5px solid #e1e6ef;border-radius:14px;padding:10px 12px;margin:0 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.hel{font-weight:700;font-size:14px;flex:1}
+.hstep{display:flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #d3d9e6;border-radius:999px;padding:3px}
+.hstep button{width:32px;height:32px;border:0;border-radius:999px;background:var(--soft);font-size:19px;font-weight:700;line-height:1}
+.hstep button:hover{background:#d5ddec}
+.hstep input{width:44px;border:0;text-align:right;font-family:Caveat,cursive;font-size:26px;font-weight:700;color:var(--green);background:transparent;-moz-appearance:textfield}
+.hstep input::-webkit-outer-spin-button,.hstep input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.hstep span{font-family:Caveat,cursive;font-size:24px;font-weight:700;color:var(--green);margin-right:6px}
+.hmsg{flex-basis:100%;margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
+.hmsg.warn{color:#7a4b00}.hmsg.bad{color:var(--red)}
+.hopts{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
+.hopts .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.hopts .btn small{font-weight:500;font-size:11.5px;color:var(--muted);margin-top:2px}
+
 /* tour */
 #tour{position:relative;z-index:70}
 .tdim{position:fixed;inset:0}
@@ -548,6 +566,7 @@ table.dt{width:100%;border-collapse:collapse}
 .thint{color:#cfd3dc;font-size:12.5px}
 .tgot{border:0;background:rgba(255,255,255,.16);color:#fff;font:700 24px Caveat,cursive;padding:6px 22px;border-radius:10px;cursor:pointer}
 .tgot:hover{background:rgba(255,255,255,.28)}
+body.modal-open .tpill{display:none}
 .tpill{position:fixed;right:14px;bottom:14px;display:flex;align-items:stretch;background:#e8192c;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.22);overflow:hidden}
 .tpill button{border:0;background:transparent;color:#fff;font:700 20px Caveat,cursive;padding:6px 14px;cursor:pointer}
 .tpill button+button{font:700 13px Inter,sans-serif;padding:0 10px;background:rgba(0,0,0,.12)}
@@ -859,6 +878,41 @@ function movePart(id,d,s,h,force){
   if(force&&used(d,s)+h>cap(d,s))setCap(d,s,used(d,s)+h);
   S.blocks.push(nb);mergeInto(nb);
 }
+/* --- cambiar las horas de un bloque y que la tarea cuadre sola --- */
+function takeSources(b,amount){   // de dónde saldrían las horas extra: recámara, bandeja y luego los días más lejanos
+  const t=T(b.taskId);if(!t)return [];
+  const others=S.blocks.filter(o=>o.taskId===t.id&&o.id!==b.id&&o.status!=='done'&&!(o.zone==='day'&&isPast(o.date,o.slot)));
+  const rank=o=>o.zone==='reserve'?0:o.zone==='tray'?1:2;
+  others.sort((x,y)=>rank(x)-rank(y)||(rank(x)===2?((y.date+y.slot)<(x.date+x.slot)?-1:1):0));
+  const out=[];let left=amount;
+  for(const o of others){if(left<=EPS)break;const k=Math.min(o.h,left);out.push({o,k});left=r05(left-k);}
+  return left>EPS?null:out;
+}
+function gapPlan(t,d,s,hh){ // de dónde salen las horas para rellenar un hueco con la tarea t
+  const others=S.blocks.filter(o=>o.taskId===t.id&&o.status!=='done'&&!(o.zone==='day'&&(isPast(o.date,o.slot)||(o.date===d&&o.slot===s))));
+  const rank=o=>o.zone==='reserve'?0:o.zone==='tray'?1:2;
+  others.sort((x,y)=>rank(x)-rank(y)||(rank(x)===2?((y.date+y.slot)<(x.date+x.slot)?-1:1):0));
+  const src=[];let left=hh;for(const o of others){if(left<=EPS)break;const k=Math.min(o.h,left);src.push({o,k});left=r05(left-k);}
+  return {src,extra:left};
+}
+function fillGap(taskId,d,s,hh){
+  const t=T(taskId);const {src,extra}=gapPlan(t,d,s,hh);
+  src.forEach(({o,k})=>{o.h=r05(o.h-k);});S.blocks=S.blocks.filter(o=>o.h>EPS);
+  if(extra>0)t.hours=r05(t.hours+extra);
+  if(t.completed){t.completed=false;t.doneAt=null;}
+  const ex=S.blocks.find(o=>o.zone==='day'&&o.date===d&&o.slot===s&&o.taskId===t.id&&o.status!=='done');
+  if(ex)ex.h=r05(ex.h+hh);else S.blocks.push({id:uid(),taskId:t.id,h:hh,zone:'day',date:d,slot:s,status:'plan',pinned:true});
+}
+function srcLabel(o){return o.zone==='reserve'?'recámara':o.zone==='tray'?'bandeja':`${fmtDay(o.date)} ${SL[o.slot]}`;}
+function setBlockHours(id,newH,mode){
+  const b=B(id);if(!b)return;const t=T(b.taskId);const d=r05(newH-b.h);if(!d)return;
+  if(d<0){ // menos horas: lo que sobra va a la recámara para que la tarea siga sumando lo mismo
+    b.h=newH;const ex=S.blocks.find(o=>o.taskId===t.id&&o.zone==='reserve'&&o.status!=='done');
+    if(ex)ex.h=r05(ex.h-d);else S.blocks.push({id:uid(),taskId:t.id,h:-d,zone:'reserve',date:null,slot:null,status:'plan',pinned:false});
+  }else if(mode==='addtask'){b.h=newH;t.hours=r05(t.hours+d);}
+  else{const src=takeSources(b,d);if(!src)return;src.forEach(({o,k})=>{o.h=r05(o.h-k);});S.blocks=S.blocks.filter(o=>o.h>EPS);b.h=newH;}
+  if(b.zone==='day')b.pinned=true;
+}
 function toZone(id,z){const b=B(id);if(!b)return;Object.assign(b,{zone:z,date:null,slot:null,pinned:false});}
 function splitInto(id,parts){const b=B(id);if(!b)return;
   parts.forEach((p,i)=>{if(i===0){Object.assign(b,{h:p.p,zone:'day',date:p.d,slot:p.s,pinned:true,overflow:false});}
@@ -993,7 +1047,7 @@ function slotHtml(d,s,starter){
   if(k===0&&!bl.length)return `<div class="slot off" data-drop="${d}|${s}">${SL[s]} · no puedo</div>`;
   let inner=bl.map(b=>blockHtml(b,b.id===starter?'starter':'')).join('');
   const f=r05(k-u);
-  if(f>0&&!past)inner+=`<div class="free">libre ${fmtH(f)}</div>`;
+  if(f>0&&!past)inner+=`<button class="free" data-act="gap" data-d="${d}" data-s="${s}" data-h="${f}">libre ${fmtH(f)} · <b>＋ elegir qué hacer</b></button>`;
   return `<div class="slot ${u>k+EPS?'over':''}" data-drop="${d}|${s}"><div class="slab"><span>${SL[s]}</span><span>${fmtH(u)} / ${fmtH(k)}</span></div>${inner}</div>`;
 }
 function dayCard(d){
@@ -1062,7 +1116,7 @@ function bigMonthHtml(){
   const half=(x,s)=>{const k=cap(x,s),u=used(x,s),bl=dayBlocks(x,s);
     if(k===0&&!bl.length)return `<div class="mh off" data-drop="${x}|${s}"></div>`;
     const f=r05(k-u);
-    return `<div class="mh ${u>k+EPS?'over':''}" data-drop="${x}|${s}">${chipsFor(x,s)}${f>0&&!isPast(x,s)?`<span class="mfree">+${fmtH(f)}</span>`:''}</div>`;};
+    return `<div class="mh ${u>k+EPS?'over':''}" data-drop="${x}|${s}">${chipsFor(x,s)}${f>0&&!isPast(x,s)?`<button class="mfree" data-act="gap" data-d="${x}" data-s="${s}" data-h="${f}" title="Elegir qué hacer en este hueco">+${fmtH(f)}</button>`:''}</div>`;};
   const cell=x=>{const out=x.slice(0,7)!==ui.month,past=x<today(),ex=isExamDay(x);
     const notes=[];const nt=S.days[x]&&S.days[x].note;if(nt)notes.push(esc(nt));
     [...new Set(S.tasks.filter(t=>t.deadline===x&&t.exam&&!isDone(t)).map(t=>t.subject))].filter(su=>!(nt||'').toLowerCase().includes(su.toLowerCase())).forEach(su=>notes.push(esc(su)));
@@ -1330,7 +1384,7 @@ function openModal(m){ui.modal=m;renderModal();}
 function closeModal(){ui.modal=null;ui.sugg=[];renderModal();if(remote.pending&&(remote.pending.updatedAt||0)>(S.updatedAt||0))applyRemote(remote.pending);}
 function sgHtml(items){ui.sugg=items;return `<div class="sg">${items.map((it,i)=>`<button data-act="sugg" data-i="${i}"><b>${esc(it.label)}</b><span>${esc(it.sub||'')}</span></button>`).join('')}</div>`;}
 function renderModal(){
-  const el=document.getElementById('modal');const m=ui.modal;
+  const el=document.getElementById('modal');const m=ui.modal;document.body.classList.toggle('modal-open',!!m);
   if(!m){el.innerHTML='';return;}
   let body='';
   if(m.type==='block'){
@@ -1339,6 +1393,19 @@ function renderModal(){
     body=`<h3>${t.easy?'★ ':''}${esc(t.name)} · ${fmtH(b.h)}<button class="x" data-act="close">✕</button></h3>
     <p class="lead">${esc(t.subject)} · ${where}${t.deadline?` · vence ${fmtDayLong(t.deadline)}`:''}${b.pinned?' · 📌 fijado':''}</p>
     ${m.less?`<div class="panel" style="margin:0 0 10px"><div class="row"><label class="field">¿Cuánto has tardado?<input class="num" type="number" min="0.5" step="0.5" id="lessh" value="${r05(Math.max(0.5,b.h-0.5))}"></label><button class="btn green sm" data-act="lessok">Guardar</button></div><p class="lead" style="margin:6px 0 0">El tiempo que te ahorras se descuenta de la tarea y te sugiero qué hacer con él.</p></div>`:''}
+    ${b.status!=='done'?(()=>{const nh=m.newH??b.h,d=r05(nh-b.h);
+      const free=b.zone==='day'?r05(cap(b.date,b.slot)-used(b.date,b.slot)+b.h-nh):null;
+      const src=d>0?takeSources(b,d):null;
+      return `<div class="hedit">
+        <span class="hel">Horas de este bloque</span>
+        <div class="hstep"><button data-act="hstep" data-d="-0.5" aria-label="Menos">−</button><input type="number" id="newh" min="0.5" max="16" step="0.5" value="${nh}"><span>h</span><button data-act="hstep" data-d="0.5" aria-label="Más">+</button></div>
+        ${d<0?`<p class="hmsg">Las <b>${fmtH(-d)}</b> que quitas van a la <b>recámara</b>, para que ${esc(t.name)} siga sumando ${fmtH(t.hours)}.</p>
+          <button class="btn primary sm" data-act="happly" data-mode="down">Aplicar</button>`:''}
+        ${d>0?`<p class="hmsg warn">Pasas de ${fmtH(b.h)} a ${fmtH(nh)}: <b>${fmtH(d)} más</b> de lo que tiene la tarea (${fmtH(t.hours)}). ¿Qué hago?</p>
+          <div class="hopts"><button class="btn sm" data-act="happly" data-mode="addtask">Subir la tarea a ${fmtH(t.hours+d)}</button>
+          ${src?`<button class="btn sm" data-act="happly" data-mode="take">Quitarlas de otro sitio<small>${src.map(({o,k})=>`${fmtH(k)} de ${srcLabel(o)}`).join(' · ')}</small></button>`:`<span class="hmsg" style="margin:0">No hay ${fmtH(d)} de esta tarea en otros días para quitar.</span>`}</div>`:''}
+        ${free!=null&&free<0?`<p class="hmsg bad">Ojo: ese ${SL[b.slot]} te pasarías ${fmtH(-free)} de lo que puedes.</p>`:''}
+      </div>`;})():''}
     <div class="acts">
       ${b.status!=='done'?`
         ${b.zone==='day'?`<button class="btn green" data-act="done" data-id="${b.id}">✓ Hecho</button>
@@ -1369,6 +1436,14 @@ function renderModal(){
     <div class="seg" style="margin:6px 0 12px">${[['month','Mes (vista global)'],['week','Días que estás viendo'],['today','De hoy a “planificar hasta”']].map(([k,l])=>`<button class="${m.mode===k?'on':''}" data-act="exrange" data-v="${k}">${l}</button>`).join('')}</div>
     <div style="border:1.5px solid #d3d9e6;border-radius:10px;overflow:hidden;background:#f4f5f8;min-height:120px;display:grid;place-items:center">${m.img?`<img src="${m.img}" alt="Vista previa del plan" style="width:100%;display:block">`:'<span style="color:var(--muted);font-size:13px">Generando vista previa…</span>'}</div>
     <div class="row" style="margin-top:12px"><button class="btn primary" data-act="expng" ${m.img?'':'disabled'}>🖼 Imagen (PNG)</button><button class="btn" data-act="expdf" ${m.img?'':'disabled'}>📄 PDF</button></div>`;
+  }else if(m.type==='gap'){
+    const list=S.tasks.filter(t=>!isDone(t)).sort((a,b)=>urgCmp(a,b)||((b.easy?1:0)-(a.easy?1:0)));
+    ui.sugg=list.map(t=>({fn:()=>fillGap(t.id,m.d,m.s,m.h),t}));
+    body=`<h3>Hueco de ${fmtH(m.h)} · ${fmtDayLong(m.d)} ${SL[m.s]}<button class="x" data-act="close">✕</button></h3>
+    <p class="lead">Elige qué quieres hacer y te pongo un bloque de exactamente ${fmtH(m.h)}. Las horas se sacan de esa misma tarea (recámara, bandeja o días más lejanos), así que el total no cambia.</p>
+    ${list.length?`<div class="sg gapl">${list.map((t,i)=>{const {src,extra}=gapPlan(t,m.d,m.s,m.h);const [bg,bd]=color(t.subject);
+      const how=[...src.map(({o,k})=>`${fmtH(k)} de ${srcLabel(o)}`),...(extra>0?[`+${fmtH(extra)} a la tarea`]:[])].join(' · ');
+      return `<button data-act="gappick" data-i="${i}" style="border-left:6px solid ${bd}"><b>${t.easy?'★ ':''}${esc(t.name)} <span style="color:${bd};font-weight:700">· ${esc(t.subject)}</span></b><span>${how}</span></button>`;}).join('')}</div>`:'<div class="okbox">No tienes tareas pendientes. Crea una en Tareas.</div>'}`;
   }else if(m.type==='alerts'){
     body=`<h3>Avisos<button class="x" data-act="close">✕</button></h3><div class="alerts">${alertsHtml()||'<div class="al ok"><span class="ic">✓</span><span class="tx">Todo en orden.</span></div>'}</div>`;
   }else if(m.type==='dayedit'){
@@ -1783,6 +1858,11 @@ function handle(act,a,id){
     case 'tpltoggle':ui.tplOpen=!ui.tplOpen;render();break;
     case 'nexttoggle':ui.nextOpen=!ui.nextOpen;render();break;
     case 'nxnow':{const d=today(),s=curSlot();const t=T(B(id).taskId);commit(()=>moveTo(id,d,s,true),`${t.name} → hoy ${SL[s]}`);break;}
+    case 'hstep':{const b0=B(ui.modal.id);if(!b0)break;ui.modal.newH=Math.min(16,Math.max(0.5,r05((ui.modal.newH??b0.h)+(+a.dataset.d))));renderModal();break;}
+    case 'happly':{const m=ui.modal,b0=B(m.id),t=T(b0.taskId),nh=m.newH,mode=a.dataset.mode,d=r05(nh-b0.h);
+      commit(()=>setBlockHours(m.id,nh,mode),d<0?`${fmtH(-d)} de ${t.name} → recámara`:mode==='addtask'?`${t.name} ahora tiene ${fmtH(t.hours+d)}`:`Movidas ${fmtH(d)} a este bloque`);break;}
+    case 'gap':if(ui.moving){dropTo(ui.moving,a.dataset.d+'|'+a.dataset.s);break;}openModal({type:'gap',d:a.dataset.d,s:a.dataset.s,h:+a.dataset.h});break;
+    case 'gappick':{const it=ui.sugg[+a.dataset.i];const m=ui.modal;if(it)commit(it.fn,`${it.t.name}: ${fmtH(m.h)} el ${fmtDay(m.d)} ${SL[m.s]}`);break;}
     case 'trophy':openModal({type:'trophy',id});break;
     case 'complete':{const t=T(id);let freed=0;commit(()=>{S.blocks=S.blocks.filter(o=>{if(o.taskId===id&&o.status!=='done'){freed+=o.h;return false;}return true;});t.completed=true;t.doneAt=today();},`📚 ${t.name} → a la estantería${freed?` · liberadas ${fmtH(freed)}`:''}`);break;}
     case 'reopen':{const t=T(id);commit(()=>{t.completed=false;t.doneAt=null;if(doneH(t)>=t.hours-EPS)t.hours=r05(doneH(t)+1);},`${t.name} reabierta · ajusta sus horas si hace falta`);break;}
@@ -1820,6 +1900,7 @@ document.addEventListener('submit',e=>{
   },m.id?'Tarea guardada':'Tarea añadida · pulsa ✨ Crear plan');
 });
 document.addEventListener('change',e=>{
+  if(e.target.id==='newh'&&ui.modal&&ui.modal.type==='block'){ui.modal.newH=Math.min(16,Math.max(0.5,r05(+e.target.value||0.5)));renderModal();return;}
   if(e.target.id==='re'&&e.target.value){const v=e.target.value;commit(()=>{S.range.end=v;},'Guardado');return;}
   if(e.target.id==='bkimp'&&e.target.files&&e.target.files[0]){importBackup(e.target.files[0]);e.target.value='';return;}
   const c=e.target.dataset&&e.target.dataset.cap;const n=e.target.dataset&&e.target.dataset.note;
